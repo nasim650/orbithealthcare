@@ -7,6 +7,16 @@ export async function GET(
   { params }: { params: Promise<{ key: string }> }
 ) {
   try {
+    // Single-key reads are for the admin settings UI only: config values
+    // may contain credentials (SMTP, payment gateway), so require admin.
+    const role = await getUserRoleFromRequest(request)
+    if (!isAdmin(role)) {
+      return NextResponse.json(
+        { success: false, error: 'Forbidden: Admin access required' },
+        { status: 403 }
+      )
+    }
+
     const { key } = await params
     const config = await db.siteConfig.findUnique({ where: { key } })
 

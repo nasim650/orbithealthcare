@@ -9,7 +9,7 @@ import {
   validateSSLCommerzTransaction,
   verifySSLCommerzSignature,
 } from '@/lib/sslcommerz'
-import { recordPaymentEvent } from '@/lib/payment-sync'
+import { appendPaymentEventLog, recordPaymentEvent } from '@/lib/payment-sync'
 
 type CallbackKind = 'success' | 'fail' | 'cancel' | 'ipn'
 
@@ -62,15 +62,32 @@ export async function handleSSLCommerzCallback(request: NextRequest, kind: Callb
       )
     }
 
+    // EVERY callback kind (success/fail/cancel/ipn) must carry a valid
+    // signature. Unsigned callbacks are rejected before any state change.
+    const signatureValid = verifySSLCommerzSignature(payload, config.storePassword)
+    if (!signatureValid) {
+      await createAuditLog({
+        action: `payment_${kind}_unsigned_rejected`,
+        module: 'payments',
+        referenceId: order.id,
+        newData: { orderId, transactionId, kind },
+      })
+      if (kind === 'ipn') {
+        return NextResponse.json({ success: false, error: 'Invalid signature' }, { status: 400 })
+      }
+      // Browser redirects still land the customer on a failure view, but no
+      // payment/order state is written for an unauthenticated callback.
+      return redirectFor(request, orderId, kind === 'cancel' ? 'cancelled' : 'failed')
+    }
+
+    // Transaction-id mismatch: append a forensic log entry ONLY. Never
+    // mutate status/transactionId/amount on the canonical payment row.
     if (order.payment?.transactionId && order.payment.transactionId !== transactionId) {
-      await recordPaymentEvent({
+      await appendPaymentEventLog({
         orderId,
         event: `${kind}_transaction_mismatch`,
-        status: 'FAILED',
-        transactionId,
-        amount: Number(payload.amount || order.totalAmount),
-        payload,
         message: `Expected ${order.payment.transactionId}, received ${transactionId}`,
+        payload,
       })
       return kind === 'ipn'
         ? NextResponse.json({ success: false, error: 'Transaction mismatch' }, { status: 409 })
@@ -89,10 +106,8 @@ export async function handleSSLCommerzCallback(request: NextRequest, kind: Callb
         : redirectFor(request, orderId, 'failed')
     }
 
-    const signatureValid = verifySSLCommerzSignature(payload, config.storePassword)
     let validation: Record<string, unknown> | null = null
-
-    if (valId && signatureValid) {
+    if (valId) {
       validation = await validateSSLCommerzTransaction(valId, config)
     }
 
@@ -103,16 +118,12 @@ export async function handleSSLCommerzCallback(request: NextRequest, kind: Callb
     const statusValid = isSuccessfulSSLCommerzStatus(reportedStatus) && isSuccessfulSSLCommerzStatus(validationStatus)
 
     if (kind === 'success' || kind === 'ipn') {
-      if (!signatureValid || !validation || !statusValid || !amountMatches) {
-        await recordPaymentEvent({
+      if (!validation || !statusValid || !amountMatches) {
+        await appendPaymentEventLog({
           orderId,
           event: `${kind}_verification_failed`,
-          status: 'FAILED',
-          transactionId,
-          amount: reportedAmount || order.totalAmount,
+          message: `statusValid=${statusValid}; amountMatches=${amountMatches}`,
           payload,
-          validation,
-          message: `signature=${signatureValid}; statusValid=${statusValid}; amountMatches=${amountMatches}`,
         })
 
         return kind === 'ipn'
@@ -122,12 +133,13 @@ export async function handleSSLCommerzCallback(request: NextRequest, kind: Callb
     }
 
     const finalStatus = kind === 'fail' ? 'FAILED' : kind === 'cancel' ? 'CANCELLED' : reportedStatus
+    // The order total is authoritative: never trust a client-reported amount.
     const payment = await recordPaymentEvent({
       orderId,
       event: kind,
       status: finalStatus,
       transactionId,
-      amount: reportedAmount || order.totalAmount,
+      amount: order.totalAmount,
       payload,
       validation,
     })

@@ -358,7 +358,7 @@ model Payment {
   userId          String?
   method          String
   gateway         String?
-  transactionId   String?
+  transactionId   String?   @unique
   status          String    @default("pending")
   amount          Float
   gatewayResponse String?

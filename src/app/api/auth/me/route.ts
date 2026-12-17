@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
-import { getUserFromToken } from '@/lib/auth'
+import { getUserFromRequest } from '@/lib/utils'
 
 export async function GET(request: NextRequest) {
   try {
-    const authUser = await getUserFromToken(request)
+    // getUserFromRequest accepts Bearer OR the httpOnly auth_token cookie
+    // and validates sessionVersion against the DB (revoked sessions fail).
+    const authUser = await getUserFromRequest(request)
     if (!authUser) {
       return NextResponse.json(
         { success: false, error: 'Unauthorized' },
@@ -13,7 +15,7 @@ export async function GET(request: NextRequest) {
     }
 
     const user = await db.user.findUnique({
-      where: { id: authUser },
+      where: { id: authUser.userId },
       select: {
         id: true,
         name: true,

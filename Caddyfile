@@ -1,17 +1,7 @@
 :81 {
-	@transform_port_query {
-		query XTransformPort=*
-	}
-
-	handle @transform_port_query {
-		reverse_proxy localhost:{query.XTransformPort} {
-			header_up Host {host}
-			header_up X-Forwarded-For {remote_host}
-			header_up X-Forwarded-Proto {scheme}
-			header_up X-Real-IP {remote_host}
-		}
-	}
-
+	# NOTE: the previous XTransformPort query handler (an open reverse-proxy
+	# to arbitrary localhost ports — an SSRF relay) was removed as a security
+	# fix. Only the fixed app proxy below remains.
 	handle {
 		reverse_proxy localhost:3000 {
 			header_up Host {host}

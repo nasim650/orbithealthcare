@@ -196,8 +196,17 @@ export default function ProfilePage() {
       fetch(`/api/orders?userId=${user.id}&limit=5`)
         .then((r) => r.json())
         .then((data) => {
-          const items = extractItems<OrderSummary>(data)
-          setRecentOrders(items)
+          // Map API fields (totalAmount/orderStatus/items[]) to the view model
+          const rows = extractItems<Record<string, unknown>>(data)
+          const mapped: OrderSummary[] = rows.map((o) => ({
+            id: String(o.id ?? ''),
+            orderNumber: String(o.orderNumber ?? ''),
+            total: Number(o.totalAmount ?? o.total ?? 0),
+            status: String(o.orderStatus ?? o.status ?? 'pending'),
+            createdAt: String(o.createdAt ?? ''),
+            items: Array.isArray(o.items) ? o.items.length : Number(o.items ?? 0),
+          }))
+          setRecentOrders(mapped)
         })
         .catch(() => {})
     }
@@ -347,7 +356,11 @@ export default function ProfilePage() {
 
   const handleDeleteAddress = async (addressId: string) => {
     try {
-      const res = await fetch(`/api/addresses/${addressId}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${useAppStore.getState().accessToken}` } })
+      const token = useAppStore.getState().accessToken
+      const res = await fetch(`/api/addresses/${addressId}`, {
+        method: 'DELETE',
+        ...(token ? { headers: { 'Authorization': `Bearer ${token}` } } : {}),
+      })
       if (!res.ok) throw new Error('Failed to delete address')
       setAddresses(addresses.filter((a) => a.id !== addressId))
       toast.success('Address deleted')

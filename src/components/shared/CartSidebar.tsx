@@ -165,7 +165,7 @@ export default function CartSidebar() {
       const res = await fetch('/api/coupons/validate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: couponCode, orderAmount: currentSubtotal }),
+        body: JSON.stringify({ code: couponCode, totalAmount: currentSubtotal }),
       })
       const data = await res.json()
 

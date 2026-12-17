@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getClientIp, rateLimit } from '@/lib/rate-limit'
 import { getUserFromRequest, isAdmin } from '@/lib/utils'
-
-const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
+import { checkCsrfOrigin } from '@/lib/csrf'
 
 export async function rateLimitOrResponse(
   request: NextRequest,
@@ -24,20 +23,8 @@ export async function rateLimitOrResponse(
 }
 
 export function csrfGuard(request: NextRequest): NextResponse | null {
-  if (!UNSAFE_METHODS.has(request.method)) return null
-
-  const origin = request.headers.get('origin')
-  const host = request.headers.get('host')
-  if (!origin || !host) return null
-
-  try {
-    const originUrl = new URL(origin)
-    if (originUrl.host === host) return null
-  } catch {
-    return NextResponse.json({ success: false, error: 'Invalid origin' }, { status: 403 })
-  }
-
-  return NextResponse.json({ success: false, error: 'CSRF validation failed' }, { status: 403 })
+  // Single source of truth: the same check proxy.ts applies centrally.
+  return checkCsrfOrigin(request)
 }
 
 export async function requireAdmin(request: NextRequest): Promise<{

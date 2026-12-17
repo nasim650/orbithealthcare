@@ -5,8 +5,10 @@ import { csrfGuard, rateLimitOrResponse, requireAdmin } from '@/lib/security'
 import { writeFile, mkdir } from 'fs/promises'
 import path from 'path'
 
-const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml', 'video/mp4', 'application/pdf']
-const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg', '.mp4', '.pdf']
+// SVG intentionally excluded: SVGs execute script when opened directly and
+// are served same-origin — a stored-XSS vector.
+const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'application/pdf']
+const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.mp4', '.pdf']
 const MAX_SIZE = 10 * 1024 * 1024 // 10MB
 
 function sanitizeFilename(name: string): string {

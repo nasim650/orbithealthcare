@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useMemo, useRef, useCallback } from 'react'
 import Image from 'next/image'
+import { sanitizeHtml } from '@/lib/sanitize'
 import {
   Minus,
   Plus,
@@ -1736,7 +1737,7 @@ export default function ProductDetailPage() {
               <TabsContent value="description" className="mt-6">
                 <div className="prose prose-sm max-w-none dark:prose-invert">
                   {product.description ? (
-                    <div dangerouslySetInnerHTML={{ __html: product.description }} />
+                    <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(product.description) }} />
                   ) : (
                     <p className="text-muted-foreground">No detailed description available.</p>
                   )}

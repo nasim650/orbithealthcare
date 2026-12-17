@@ -1,21 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
+import { getUserFromRequest } from '@/lib/utils'
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json()
-    const { userId, sessionId } = body
-
-    if (!userId && !sessionId) {
+    // Wishlists are per-user: authentication is required and the caller's
+    // identity comes from the token, never from the request body.
+    const authUser = await getUserFromRequest(request)
+    if (!authUser) {
       return NextResponse.json(
-        { success: false, error: 'userId or sessionId is required' },
-        { status: 400 }
+        { success: false, error: 'Authentication required' },
+        { status: 401 }
       )
     }
+    const userId = authUser.userId
 
-    // Get all wishlist items for the user
-    const where: Record<string, unknown> = {}
-    if (userId) where.userId = userId
+    // Get all wishlist items for the authenticated user
+    const where = { userId }
 
     const wishlistItems = await db.wishlist.findMany({
       where,
@@ -60,10 +61,8 @@ export async function POST(request: NextRequest) {
         continue
       }
 
-      // Check if already in cart
-      const cartWhere: Record<string, unknown> = { productId: product.id }
-      if (userId) cartWhere.userId = userId
-      else if (sessionId) cartWhere.sessionId = sessionId
+      // Check if already in cart (user's own cart)
+      const cartWhere = { productId: product.id, userId }
 
       const existingCart = await db.cartItem.findFirst({ where: cartWhere })
 
@@ -77,8 +76,7 @@ export async function POST(request: NextRequest) {
         // Create new cart item
         await db.cartItem.create({
           data: {
-            userId: userId || null,
-            sessionId: sessionId || null,
+            userId,
             productId: product.id,
             quantity: 1,
             unit: product.unit || 'kg',
@@ -90,11 +88,11 @@ export async function POST(request: NextRequest) {
       addedItems.push(product.id)
     }
 
-    // Remove added items from wishlist
+    // Remove added items from the caller's wishlist only
     if (addedItems.length > 0) {
       await db.wishlist.deleteMany({
         where: {
-          ...(userId ? { userId } : {}),
+          userId,
           productId: { in: addedItems },
         },
       })

@@ -121,7 +121,7 @@ function CustomerPageRenderer() {
 export default function Home() {
   const currentPage = useAppStore((s) => s.currentPage)
   const user = useAppStore((s) => s.user)
-  const accessToken = useAppStore((s) => s.accessToken)
+  const isAuthenticated = useAppStore((s) => s.isAuthenticated)
   const navigate = useAppStore((s) => s.navigate)
   const loadUser = useAppStore((s) => s.loadUser)
   const clearCart = useAppStore((s) => s.clearCart)
@@ -157,15 +157,17 @@ export default function Home() {
   }, [clearCart, navigate])
 
   useEffect(() => {
-    if (adminPages.has(currentPage) && (user?.role !== 'admin' || !accessToken)) {
+    if (adminPages.has(currentPage) && (user?.role !== 'admin' || !isAuthenticated)) {
       navigate('login')
     }
-  }, [accessToken, currentPage, navigate, user])
+  }, [isAuthenticated, currentPage, navigate, user])
 
   const isAdminPage = adminPages.has(currentPage)
 
   if (isAdminPage) {
-    if (user?.role !== 'admin' || !accessToken) {
+    // UI gate only: the real check is server-side. Session validity comes
+    // from the httpOnly auth_token cookie, not a persisted client token.
+    if (user?.role !== 'admin' || !isAuthenticated) {
       return null
     }
 

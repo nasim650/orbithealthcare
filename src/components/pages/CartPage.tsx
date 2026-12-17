@@ -114,12 +114,18 @@ export default function CartPage() {
         toast.error(data.error || 'Invalid coupon code')
         return
       }
-      const discountAmount = data.type === 'percentage'
-        ? Math.min(sub * (data.value / 100), data.maxDiscount || Infinity)
-        : data.value
+      // The API returns { success, data: { type, value, discount, ... } } —
+      // prefer the server-computed discount (clamped + rounded).
+      const couponData = data?.data ?? data
+      const serverDiscount = Number(couponData?.discount)
+      const discountAmount = Number.isFinite(serverDiscount) && serverDiscount >= 0
+        ? serverDiscount
+        : couponData?.type === 'percentage'
+          ? Math.min(sub * (Number(couponData?.value) / 100), Number(couponData?.maxDiscount) || Infinity)
+          : Number(couponData?.value) || 0
       setDiscount(discountAmount)
       setAppliedCoupon(couponCode)
-      toast.success(`Coupon applied! You save ৳${discountAmount.toFixed(0)}`)
+      toast.success(`Coupon applied! You save ৳${Math.round(discountAmount)}`)
     } catch {
       toast.error('Failed to validate coupon')
     } finally {

@@ -17,15 +17,13 @@ export async function PUT(
 
     const { id } = await params
 
-    // Ownership check: non-admin users can only update their own reviews
+    // Moderation flags (isApproved/isActive) are admin-only: review owners
+    // must never be able to self-approve or reactivate their reviews.
     if (!isAdmin(authUser.role)) {
-      const review = await db.review.findUnique({ where: { id }, select: { userId: true } })
-      if (!review || review.userId !== authUser.userId) {
-        return NextResponse.json(
-          { success: false, error: 'Forbidden: you can only update your own reviews' },
-          { status: 403 }
-        )
-      }
+      return NextResponse.json(
+        { success: false, error: 'Forbidden: Admin access required' },
+        { status: 403 }
+      )
     }
     const body = await request.json()
     const { isApproved, isActive } = body

@@ -452,7 +452,13 @@ export const useAppStore = create<AppStore>()(
             throw new Error(data.error || 'Failed to add to cart')
           }
 
-          const savedItem = await res.json()
+          // The API returns { success, data: cartItem } — unwrap the envelope
+          // (falling back to a raw item for backwards compatibility).
+          const body = await res.json()
+          const savedItem =
+            body && typeof body === 'object' && 'data' in body && body.data
+              ? body.data
+              : body
           const savedQty = Number.isFinite(Number(savedItem.quantity)) && Number(savedItem.quantity) > 0
             ? Number(savedItem.quantity)
             : safeQuantity
@@ -536,7 +542,9 @@ export const useAppStore = create<AppStore>()(
           const token = get().accessToken
           const delHeaders: Record<string, string> = {}
           if (token) delHeaders['Authorization'] = `Bearer ${token}`
-          const res = await fetch(`/api/cart/${encodeURIComponent(cartItemId)}`, {
+          const delSession = getSessionId()
+          const delUrl = `/api/cart/${encodeURIComponent(cartItemId)}${delSession ? `?sessionId=${encodeURIComponent(delSession)}` : ''}`
+          const res = await fetch(delUrl, {
             method: 'DELETE',
             headers: delHeaders,
           })
@@ -567,7 +575,9 @@ export const useAppStore = create<AppStore>()(
           const token = get().accessToken
           const updateHeaders: Record<string, string> = { 'Content-Type': 'application/json' }
           if (token) updateHeaders['Authorization'] = `Bearer ${token}`
-          const res = await fetch(`/api/cart/${encodeURIComponent(cartItemId)}`, {
+          const updSession = getSessionId()
+          const updUrl = `/api/cart/${encodeURIComponent(cartItemId)}${updSession ? `?sessionId=${encodeURIComponent(updSession)}` : ''}`
+          const res = await fetch(updUrl, {
             method: 'PUT',
             headers: updateHeaders,
             body: JSON.stringify({ quantity }),
@@ -592,12 +602,16 @@ export const useAppStore = create<AppStore>()(
           const token = get().accessToken
           const clearHeaders: Record<string, string> = {}
           if (token) clearHeaders['Authorization'] = `Bearer ${token}`
+          const clearSession = getSessionId()
           await Promise.all(
             previous.map((item) =>
-              fetch(`/api/cart/${encodeURIComponent(item.id)}`, {
-                method: 'DELETE',
-                headers: clearHeaders,
-              })
+              fetch(
+                `/api/cart/${encodeURIComponent(item.id)}${clearSession ? `?sessionId=${encodeURIComponent(clearSession)}` : ''}`,
+                {
+                  method: 'DELETE',
+                  headers: clearHeaders,
+                }
+              )
             )
           )
         } catch (error) {
@@ -1069,9 +1083,10 @@ export const useAppStore = create<AppStore>()(
         }
       }),
       partialize: (state) => ({
-        // Only persist essential fields
+        // Only persist essential fields.
+        // NOTE: accessToken is intentionally NOT persisted — auth rides on
+        // the httpOnly auth_token cookie so XSS cannot steal the JWT.
         user: state.user,
-        accessToken: state.accessToken,
         isAuthenticated: state.isAuthenticated,
         cartItems: state.cartItems,
         wishlistItems: state.wishlistItems,
@@ -1083,6 +1098,14 @@ export const useAppStore = create<AppStore>()(
         siteConfig: state.siteConfig,
         notifications: state.notifications,
       }),
+      // v1: purge tokens persisted by older versions on rehydrate.
+      version: 1,
+      migrate: (persistedState) => {
+        if (persistedState && typeof persistedState === 'object') {
+          delete (persistedState as Record<string, unknown>).accessToken
+        }
+        return persistedState
+      },
     }
   )
 )
@@ -1099,8 +1122,5 @@ if (typeof window !== 'undefined') {
   // Write the rehydrated state to localStorage to ensure consistency
   const state = useAppStore.getState()
   const partialState = (useAppStore.persist.getOptions().partialize as any)(state)
-  localStorage.setItem('kk-app-store', JSON.stringify({ state: partialState, version: 0 }))
-  
-  // Expose store for debugging
-  ;(window as any).__APP_STORE__ = useAppStore
+  localStorage.setItem('kk-app-store', JSON.stringify({ state: partialState, version: 1 }))
 }

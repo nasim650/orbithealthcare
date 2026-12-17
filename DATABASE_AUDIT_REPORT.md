@@ -47,9 +47,13 @@
 
 ### 1. Connection & SSL (`DATABASE_URL` / `DIRECT_URL`)
 - **Pooled Connection String (`DATABASE_URL`)**:  
-  `postgresql://neondb_owner:npg_V5uRnbEZUf6L@ep-snowy-paper-aotetbbn-pooler.c-2.ap-southeast-1.aws.neon.tech/neondb?sslmode=require`
+  `postgresql://neondb_owner:REDACTED@ep-snowy-paper-aotetbbn-pooler.c-2.ap-southeast-1.aws.neon.tech/neondb?sslmode=require`
 - **Direct Connection String (`DIRECT_URL`)**:  
-  `postgresql://neondb_owner:npg_V5uRnbEZUf6L@ep-snowy-paper-aotetbbn.c-2.ap-southeast-1.aws.neon.tech/neondb?sslmode=require`
+  `postgresql://neondb_owner:REDACTED@ep-snowy-paper-aotetbbn.c-2.ap-southeast-1.aws.neon.tech/neondb?sslmode=require`
+
+> **Security note:** the live password formerly shown here was committed to
+> git history and must be treated as compromised — rotate it in the Neon
+> console.
 
 ### 2. Transactional Integrity Test Result
 ```

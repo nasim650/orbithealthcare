@@ -34,6 +34,11 @@ yarn-error.log*
 .env*
 !.env.example
 
+# databases (contain user password hashes + PII — never commit)
+*.db
+*.db-journal
+*.sqlite
+
 # vercel
 .vercel
 

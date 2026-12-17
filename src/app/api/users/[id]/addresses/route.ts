@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
-import { getUserIdFromRequest } from '@/lib/utils'
+import { getUserFromRequest, isAdmin } from '@/lib/utils'
 
 export async function PUT(
   request: NextRequest,
@@ -8,10 +8,16 @@ export async function PUT(
 ) {
   try {
     const { id } = await params
-    const requestUserId = await getUserIdFromRequest(request)
+    const authUser = await getUserFromRequest(request)
 
-    // Users can only manage their own addresses
-    if (requestUserId && requestUserId !== id) {
+    // Authentication required: only the owner or an admin may manage addresses
+    if (!authUser) {
+      return NextResponse.json(
+        { success: false, error: 'Authentication required' },
+        { status: 401 }
+      )
+    }
+    if (authUser.userId !== id && !isAdmin(authUser.role)) {
       return NextResponse.json(
         { success: false, error: 'Forbidden' },
         { status: 403 }
@@ -200,10 +206,16 @@ export async function GET(
 ) {
   try {
     const { id } = await params
-    const requestUserId = await getUserIdFromRequest(request)
+    const authUser = await getUserFromRequest(request)
 
-    // Users can only view their own addresses
-    if (requestUserId && requestUserId !== id) {
+    // Authentication required: only the owner or an admin may view addresses
+    if (!authUser) {
+      return NextResponse.json(
+        { success: false, error: 'Authentication required' },
+        { status: 401 }
+      )
+    }
+    if (authUser.userId !== id && !isAdmin(authUser.role)) {
       return NextResponse.json(
         { success: false, error: 'Forbidden' },
         { status: 403 }

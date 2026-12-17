@@ -3,7 +3,17 @@ import { db } from '@/lib/db'
 import { getUserRoleFromRequest, isAdmin } from '@/lib/utils'
 import { getCachedData, invalidateCache } from '@/lib/cache'
 
-const SENSITIVE_KEYS = ['smtp_host', 'smtp_port', 'smtp_user', 'smtp_from', 'smtp_pass', 'google_analytics_id']
+const SENSITIVE_KEYS = [
+  'smtp_host',
+  'smtp_port',
+  'smtp_user',
+  'smtp_from',
+  'smtp_pass',
+  'google_analytics_id',
+  'sslcommerzStoreId',
+  'sslcommerzPassword',
+  'sslcommerzMode',
+]
 
 export async function GET(request: NextRequest) {
   try {

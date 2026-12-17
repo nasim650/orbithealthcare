@@ -5,6 +5,7 @@ import { ShieldCheck } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAppStore } from '@/lib/store'
+import { sanitizeHtml } from '@/lib/sanitize'
 
 interface PolicyData {
   id: string
@@ -166,7 +167,7 @@ export default function PolicyPage({ slug: slugProp }: { slug?: string }) {
       <div className="container mx-auto px-4 py-8 max-w-4xl">
         <div
           className="prose max-w-none"
-          dangerouslySetInnerHTML={{ __html: policy?.content || defaults.content }}
+          dangerouslySetInnerHTML={{ __html: sanitizeHtml(policy?.content || defaults.content) }}
         />
 
         {slug === 'quality-promise' && (

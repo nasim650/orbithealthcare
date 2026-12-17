@@ -6,25 +6,25 @@ import { validateAddressParts, validationError } from '@/lib/validation'
 export async function GET(request: NextRequest) {
   try {
     const authUser = await getUserFromRequest(request)
-    const userId = authUser?.userId || new URL(request.url).searchParams.get('userId')
-
-    if (!userId) {
+    if (!authUser) {
       return NextResponse.json(
-        { success: false, error: 'User ID is required' },
-        { status: 400 }
+        { success: false, error: 'Authentication required' },
+        { status: 401 }
       )
     }
 
-    // Ownership check: non-admin users can only see their own addresses
-    if (authUser && authUser.role !== 'admin' && authUser.role !== 'manager') {
-      const queryUserId = new URL(request.url).searchParams.get('userId')
-      if (queryUserId && queryUserId !== authUser.userId) {
-        return NextResponse.json(
-          { success: false, error: 'Unauthorized: you can only view your own addresses' },
-          { status: 403 }
-        )
-      }
+    const queryUserId = new URL(request.url).searchParams.get('userId')
+    const privileged = authUser.role === 'admin' || authUser.role === 'manager'
+
+    // Non-admin users can only see their own addresses
+    if (!privileged && queryUserId && queryUserId !== authUser.userId) {
+      return NextResponse.json(
+        { success: false, error: 'Unauthorized: you can only view your own addresses' },
+        { status: 403 }
+      )
     }
+
+    const userId = privileged ? (queryUserId || authUser.userId) : authUser.userId
 
     const addresses = await db.address.findMany({
       where: { userId },
