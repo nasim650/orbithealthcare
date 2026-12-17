@@ -1373,14 +1373,25 @@ function ListProductCard({ product }: { product: Product }) {
         {/* Image */}
         <div className="relative w-28 h-28 sm:w-36 sm:h-36 rounded-lg overflow-hidden bg-muted/30 shrink-0">
           {imageUrl ? (
-            <Image
-              src={imageUrl}
-              alt={product.name}
-              fill
-              className="object-cover transition-transform duration-300 group-hover:scale-105"
-              sizes="144px"
-              onError={() => setImgError(true)}
-            />
+            imageUrl.startsWith('/') ? (
+              // Local art renders natively — no image-optimizer dependency.
+              <img
+                src={imageUrl}
+                alt={product.name}
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                loading="lazy"
+                onError={() => setImgError(true)}
+              />
+            ) : (
+              <Image
+                src={imageUrl}
+                alt={product.name}
+                fill
+                className="object-cover transition-transform duration-300 group-hover:scale-105"
+                sizes="144px"
+                onError={() => setImgError(true)}
+              />
+            )
           ) : (
             <div className="flex items-center justify-center h-full bg-gradient-to-br from-emerald-50 to-emerald-100/50">
               <Package className="h-8 w-8 text-emerald-300" />

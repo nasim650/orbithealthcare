@@ -525,23 +525,35 @@ function CategorySection({ categories, navigate }: {
             >
               {/* Normalized Fixed Image Canvas */}
               <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-slate-50 dark:bg-slate-900/40 p-2 mb-1.5 flex items-center justify-center">
-                {cat.image ? (
-                  <Image
-                    src={cat.image}
-                    alt={cat.name}
-                    fill
-                    className="object-cover transition-transform duration-300 group-hover:scale-105"
-                    sizes="80px"
-                    onError={(e) => {
-                      const t = e.currentTarget as HTMLImageElement
-                      t.style.display = 'none'
-                    }}
-                  />
-                ) : (
-                  <div className="flex items-center justify-center h-full w-full bg-emerald-100 text-2xl rounded-xl">
-                    🍽️
-                  </div>
-                )}
+                {/* Emoji fallback sits behind: visible if the image is missing or fails */}
+                <div className="absolute inset-0 flex items-center justify-center bg-emerald-100 text-2xl">
+                  🍽️
+                </div>
+                {cat.image &&
+                  (cat.image.startsWith('/') ? (
+                    // Local art renders natively — no image-optimizer dependency.
+                    <img
+                      src={cat.image}
+                      alt={cat.name}
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      loading="lazy"
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none'
+                      }}
+                    />
+                  ) : (
+                    <Image
+                      src={cat.image}
+                      alt={cat.name}
+                      fill
+                      className="object-cover transition-transform duration-300 group-hover:scale-105"
+                      sizes="80px"
+                      onError={(e) => {
+                        const t = e.currentTarget as HTMLImageElement
+                        t.style.display = 'none'
+                      }}
+                    />
+                  ))}
               </div>
 
               {/* 1-Line Clean Category Title */}
@@ -654,13 +666,25 @@ function DealOfTheDaySection({ product, navigate }: {
                   transition={{ duration: 0.5, ease: 'easeOut' }}
                   className="relative aspect-square w-full max-w-sm mx-auto rounded-2xl overflow-hidden bg-white shadow-xl ring-1 ring-amber-100"
                 >
-                  <Image
-                    src={imageUrl}
-                    alt={product.name}
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 768px) 100vw, 50vw"
-                  />
+                  {imageUrl.startsWith('/') ? (
+                    // Local art renders natively — no image-optimizer dependency.
+                    <img
+                      src={imageUrl}
+                      alt={product.name}
+                      className="absolute inset-0 h-full w-full object-cover"
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none'
+                      }}
+                    />
+                  ) : (
+                    <Image
+                      src={imageUrl}
+                      alt={product.name}
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                    />
+                  )}
                   {/* Discount badge overlay */}
                   {hasDiscount && (
                     <div className="absolute top-3 left-3 bg-gradient-to-br from-amber-500 to-orange-600 text-white font-bold text-sm px-3 py-1.5 rounded-full shadow-lg flex items-center gap-1">

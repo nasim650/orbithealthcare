@@ -164,17 +164,31 @@ export default function ProductCard({ product }: ProductCardProps) {
         )}
 
         {imageUrl ? (
-          <Image
-            src={imageUrl}
-            alt={product.name}
-            fill
-            className={`object-cover object-center transition-transform duration-500 group-hover/card:scale-105 ${
-              imgLoaded ? 'opacity-100' : 'opacity-0'
-            }`}
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-            onError={() => setImgError(true)}
-            onLoad={() => setImgLoaded(true)}
-          />
+          imageUrl.startsWith('/') ? (
+            // Local art (repo SVGs) renders natively via <img> — bypasses
+            // the image optimizer entirely so cards can never fail to show
+            // local images. Visible immediately (no opacity gating).
+            <img
+              src={imageUrl}
+              alt={product.name}
+              className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 group-hover/card:scale-105"
+              loading="lazy"
+              onLoad={() => setImgLoaded(true)}
+              onError={() => setImgError(true)}
+            />
+          ) : (
+            <Image
+              src={imageUrl}
+              alt={product.name}
+              fill
+              className={`object-cover object-center transition-transform duration-500 group-hover/card:scale-105 ${
+                imgLoaded ? 'opacity-100' : 'opacity-0'
+              }`}
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+              onError={() => setImgError(true)}
+              onLoad={() => setImgLoaded(true)}
+            />
+          )
         ) : (
           <Package className="h-10 w-10 text-stone-300" />
         )}
