@@ -346,7 +346,7 @@ function HeroBannerCarousel({ banners, navigate }: {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.2, duration: 0.5 }}
                   >
-                    <h1 className="text-lg sm:text-3xl md:text-5xl font-extrabold text-white mb-2 leading-tight drop-shadow-lg line-clamp-2">
+                    <h1 className="text-lg sm:text-3xl md:text-5xl font-extrabold text-white mb-2 leading-tight line-clamp-2">
                       {banners[currentBanner].title}
                     </h1>
                   </motion.div>
@@ -355,7 +355,7 @@ function HeroBannerCarousel({ banners, navigate }: {
                       initial={{ opacity: 0, y: 15 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.35, duration: 0.5 }}
-                      className="text-xs sm:text-base md:text-xl text-white/90 mb-4 drop-shadow max-w-lg line-clamp-2"
+                      className="text-xs sm:text-base md:text-xl text-white/90 mb-4 max-w-lg line-clamp-2"
                     >
                       {banners[currentBanner].subtitle}
                     </motion.p>
