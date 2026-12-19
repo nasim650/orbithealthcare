@@ -335,7 +335,7 @@ export default function CartPage() {
               variant="ghost"
               size="sm"
               onClick={handleRemoveCoupon}
-              className="h-7 text-xs text-red-500 hover:text-red-600 hover:bg-red-50"
+              className="h-9 px-3 text-xs text-red-500 hover:text-red-600 hover:bg-red-50"
             >
               <X className="h-3 w-3 mr-0.5" /> Remove
             </Button>
@@ -484,7 +484,7 @@ export default function CartPage() {
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="h-7 w-7 text-muted-foreground hover:text-red-500 hover:bg-red-50 flex-shrink-0"
+                              className="h-9 w-9 text-muted-foreground hover:text-red-500 hover:bg-red-50 flex-shrink-0"
                               onClick={() => handleRemove(item.id)}
                             >
                               <X className="h-4 w-4" />
@@ -504,16 +504,16 @@ export default function CartPage() {
                             {/* Quantity Stepper */}
                             <div className="flex items-center border rounded-lg overflow-hidden shadow-sm">
                               <button
-                                className="h-8 w-8 flex items-center justify-center hover:bg-primary/10 transition-colors active:scale-90 disabled:opacity-40 disabled:hover:bg-transparent"
+                                className="h-9 w-9 flex items-center justify-center hover:bg-primary/10 transition-colors active:scale-90 disabled:opacity-40 disabled:hover:bg-transparent"
                                 onClick={() => handleQuantityChange(item.id, item.quantity - 1)}
                                 disabled={item.quantity <= 1}
                                 aria-label="Decrease quantity"
                               >
                                 <Minus className="h-3.5 w-3.5" />
                               </button>
-                              <span className="h-8 w-10 flex items-center justify-center text-sm font-semibold border-x bg-muted/30">{item.quantity}</span>
+                              <span className="h-9 w-12 flex items-center justify-center text-sm font-semibold border-x bg-muted/30">{item.quantity}</span>
                               <button
-                                className="h-8 w-8 flex items-center justify-center hover:bg-primary/10 transition-colors active:scale-90 disabled:opacity-40 disabled:hover:bg-transparent"
+                                className="h-9 w-9 flex items-center justify-center hover:bg-primary/10 transition-colors active:scale-90 disabled:opacity-40 disabled:hover:bg-transparent"
                                 onClick={() => handleQuantityChange(item.id, item.quantity + 1)}
                                 disabled={item.quantity >= item.stock}
                                 aria-label="Increase quantity"
@@ -525,7 +525,7 @@ export default function CartPage() {
                             <div className="flex items-center gap-3">
                               <span className="font-bold text-sm sm:text-base">{formatPrice(price * item.quantity)}</span>
                               <button
-                                className="hidden sm:flex h-7 w-7 items-center justify-center text-muted-foreground hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                                className="hidden sm:flex h-9 w-9 items-center justify-center text-muted-foreground hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
                                 onClick={() => handleRemove(item.id)}
                                 aria-label="Remove item"
                                 title="Remove"
@@ -627,7 +627,7 @@ export default function CartPage() {
                       <p className="text-sm text-primary font-bold mt-1">{formatPrice(effectivePrice)}</p>
                       <Button
                         size="sm"
-                        className="w-full h-7 text-xs mt-2 rounded-lg"
+                        className="w-full h-9 text-xs mt-2 rounded-lg"
                         onClick={() => handleAddSuggestedToCart(product)}
                       >
                         Add to Cart

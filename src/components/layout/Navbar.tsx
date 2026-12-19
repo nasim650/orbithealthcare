@@ -677,7 +677,7 @@ export default function Navbar() {
                   
                   <button
                     onClick={() => setTopBarVisible(false)}
-                    className="hover:opacity-80 transition-opacity ml-1 p-0.5 rounded hover:bg-white/10"
+                    className="hover:opacity-80 transition-opacity ml-1 p-2 -m-1 rounded hover:bg-white/10"
                     aria-label="Close announcement bar"
                   >
                     <X className="size-3.5" />
@@ -960,7 +960,7 @@ export default function Navbar() {
                                   </div>
                                 </div>
                                 <button
-                                  className="opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded hover:bg-destructive/10"
+                                  className="opacity-0 group-hover:opacity-100 transition-opacity p-2 -m-1 rounded hover:bg-destructive/10"
                                   onClick={() => removeFromCart(item.id)}
                                   aria-label="Remove item"
                                 >

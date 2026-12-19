@@ -72,6 +72,7 @@ export default function CheckoutPage() {
   const [currentStep, setCurrentStep] = useState(1)
   const [maxReachedStep, setMaxReachedStep] = useState(1)
   const [couponApplied, setCouponApplied] = useState(false)
+  const [couponLoading, setCouponLoading] = useState(false)
   const [termsAccepted, setTermsAccepted] = useState(true)
   const [formErrors, setFormErrors] = useState<Record<string, string>>({})
   const [showCouponInput, setShowCouponInput] = useState(true)
@@ -182,7 +183,8 @@ export default function CheckoutPage() {
 
   // ─── Coupon ───────────────────────────────────────────────────────────────
   const handleApplyCoupon = async () => {
-    if (!couponCode.trim()) return
+    if (!couponCode.trim() || couponLoading) return
+    setCouponLoading(true)
     try {
       const res = await fetch('/api/coupons/validate', {
         method: 'POST',
@@ -210,6 +212,8 @@ export default function CheckoutPage() {
       })
     } catch {
       toast.error('Failed to validate coupon code')
+    } finally {
+      setCouponLoading(false)
     }
   }
 
@@ -537,7 +541,7 @@ export default function CheckoutPage() {
     <div className="space-y-2">
       <button
         type="button"
-        className="flex items-center justify-between w-full text-left"
+        className="flex items-center justify-between w-full text-left py-2 -my-2"
         onClick={() => setShowCouponInput(!showCouponInput)}
       >
         <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1.5 cursor-pointer">
@@ -591,9 +595,17 @@ export default function CheckoutPage() {
                 <Button
                   variant="outline"
                   onClick={handleApplyCoupon}
+                  disabled={couponLoading || !couponCode.trim()}
                   className="h-10 border-primary/30 text-primary hover:bg-primary/5 font-semibold px-5 rounded-xl"
                 >
-                  Apply
+                  {couponLoading ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin mr-1.5" />
+                      Applying…
+                    </>
+                  ) : (
+                    'Apply'
+                  )}
                 </Button>
               </div>
             )}
@@ -798,7 +810,7 @@ export default function CheckoutPage() {
                                             setEditingAddressId(addr.id)
                                             setShowAddAddress(false)
                                           }}
-                                          className="text-primary hover:underline font-medium flex items-center gap-1"
+                                          className="text-primary hover:underline font-medium flex items-center gap-1 py-2 -my-2"
                                         >
                                           <Edit2 className="h-3 w-3" /> Edit
                                         </button>
@@ -806,7 +818,7 @@ export default function CheckoutPage() {
                                           <button
                                             type="button"
                                             onClick={(e) => handleSetDefaultAddress(addr.id, e)}
-                                            className="text-muted-foreground hover:text-foreground font-medium"
+                                            className="text-muted-foreground hover:text-foreground font-medium py-2 -my-2"
                                           >
                                             Set Default
                                           </button>
@@ -814,7 +826,7 @@ export default function CheckoutPage() {
                                         <button
                                           type="button"
                                           onClick={(e) => handleDeleteAddress(addr.id, e)}
-                                          className="text-red-500 hover:text-red-600 font-medium flex items-center gap-1"
+                                          className="text-red-500 hover:text-red-600 font-medium flex items-center gap-1 py-2 -my-2"
                                         >
                                           <Trash2 className="h-3 w-3" /> Remove
                                         </button>
