@@ -370,6 +370,25 @@ export async function PUT(
           data: { usedCount: { decrement: 1 } },
         })
       }
+      // Refund loyalty points redeemed at checkout (1 point = 1 taka)
+      if (currentOrder.loyaltyDiscountAmount > 0 && currentOrder.userId) {
+        const points = Math.round(currentOrder.loyaltyDiscountAmount)
+        const updatedUser = await db.user.update({
+          where: { id: currentOrder.userId },
+          data: { loyaltyBalance: { increment: points } },
+          select: { loyaltyBalance: true },
+        })
+        await db.loyaltyPoint.create({
+          data: {
+            userId: currentOrder.userId,
+            points,
+            balance: updatedUser.loyaltyBalance,
+            type: 'refund',
+            description: `Points refunded for cancelled order ${currentOrder.orderNumber}`,
+            orderId: id,
+          },
+        })
+      }
     }
 
     // Audit log

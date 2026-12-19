@@ -142,6 +142,27 @@ export async function POST(
           })
         }
 
+        // Refund loyalty points redeemed at checkout (1 point = 1 taka),
+        // mirroring the deduction recorded at order creation.
+        if (order.loyaltyDiscountAmount > 0 && order.userId) {
+          const points = Math.round(order.loyaltyDiscountAmount)
+          const updatedUser = await tx.user.update({
+            where: { id: order.userId },
+            data: { loyaltyBalance: { increment: points } },
+            select: { loyaltyBalance: true },
+          })
+          await tx.loyaltyPoint.create({
+            data: {
+              userId: order.userId,
+              points,
+              balance: updatedUser.loyaltyBalance,
+              type: 'refund',
+              description: `Points refunded for cancelled order ${order.orderNumber}`,
+              orderId: order.id,
+            },
+          })
+        }
+
         await tx.orderStatusHistory.create({
           data: {
             orderId: id,

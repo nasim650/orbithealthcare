@@ -643,7 +643,7 @@ model LoyaltyPoint {
   userId      String
   points      Int                            // Positive for earning, negative for redemption
   balance     Int                            // Running balance after this transaction
-  type        String                         // earn, redeem, expire, bonus
+  type        String                         // earn, redeem, expire, bonus, refund
   description String
   orderId     String?
   expiresAt   DateTime?
