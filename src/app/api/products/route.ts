@@ -128,11 +128,41 @@ async function fetchProductsData(url: URL, request: NextRequest) {
     where.tags = { contains: tags }
   }
 
+  // ── DB-side search + multi-origin filtering ──────────────────────────────
+  // Previously search was applied in JavaScript AFTER loading the entire
+  // product table (findMany with no take) — a full scan per query that grew
+  // with the catalog. The OR groups below replicate getRelevanceScore's
+  // match semantics (full phrase OR any word > 2 chars) inside SQL; JS is
+  // kept only for ranking and for filters that need per-row computation.
+  const searchTerm = search ? search.trim() : ''
+  const andGroups: Record<string, unknown>[] = []
+  if (searchTerm) {
+    const words = searchTerm.split(/\s+/).filter((w) => w.length > 2)
+    andGroups.push({
+      OR: [
+        { name: { contains: searchTerm, mode: 'insensitive' } },
+        { shortDescription: { contains: searchTerm, mode: 'insensitive' } },
+        ...words.map((w) => ({ name: { contains: w, mode: 'insensitive' } })),
+        ...words.map((w) => ({ shortDescription: { contains: w, mode: 'insensitive' } })),
+      ],
+    })
+  }
+  if (needsOriginPostFetch) {
+    andGroups.push({
+      OR: originList.map((o) => ({ origin: { contains: o, mode: 'insensitive' } })),
+    })
+  }
+  if (andGroups.length > 0) {
+    where.AND = andGroups
+  }
+
   let products: any[] = []
   let total = 0
 
   const needsJSSort = sortRaw === 'rating' || (sortRaw === 'relevance' && search);
-  if (needsOriginPostFetch || minRating !== null || (minDiscount !== null && parseFloat(minDiscount) > 0) || search || needsJSSort) {
+  const needsJSPostFilter =
+    minRating !== null || (minDiscount !== null && Number.parseFloat(minDiscount) > 0)
+  if (needsJSPostFilter || needsJSSort || searchTerm) {
     const allProducts = await db.product.findMany({
       where,
       include: {
@@ -146,17 +176,9 @@ async function fetchProductsData(url: URL, request: NextRequest) {
 
     let filtered = allProducts
 
-    if (search) {
-      filtered = filtered.filter(p => getRelevanceScore(p.name, p.shortDescription, search) > 0)
-      filtered.sort((a, b) => getRelevanceScore(b.name, b.shortDescription, search) - getRelevanceScore(a.name, a.shortDescription, search))
-    }
-
-    if (needsOriginPostFetch) {
-      filtered = filtered.filter((p) => {
-        if (!p.origin) return false
-        const pOriginLower = p.origin.toLowerCase()
-        return originList.some(o => pOriginLower.includes(o.toLowerCase()))
-      })
+    if (searchTerm) {
+      filtered = filtered.filter(p => getRelevanceScore(p.name, p.shortDescription, searchTerm) > 0)
+      filtered.sort((a, b) => getRelevanceScore(b.name, b.shortDescription, searchTerm) - getRelevanceScore(a.name, a.shortDescription, searchTerm))
     }
 
     if (minRating !== null) {
