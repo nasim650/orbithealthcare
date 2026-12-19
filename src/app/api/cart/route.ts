@@ -111,6 +111,18 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    // Quantity must be an integer between 1 and 999 (mirrors checkout validation).
+    const requestedQty = quantity === undefined || quantity === null ? 1 : quantity
+    if (!Number.isInteger(requestedQty) || requestedQty < 1 || requestedQty > 999) {
+      return NextResponse.json(
+        { success: false, error: 'Quantity must be an integer between 1 and 999' },
+        { status: 400 }
+      )
+    }
+    if (unit !== undefined && unit !== null && (typeof unit !== 'string' || unit.length < 1 || unit.length > 32)) {
+      return NextResponse.json({ success: false, error: 'Invalid unit' }, { status: 400 })
+    }
+
     // Ownership check: authenticated users can only add to their own cart
     if (userId) {
       const authUser = await getUserFromRequest(request)
@@ -174,7 +186,7 @@ export async function POST(request: NextRequest) {
     })
 
     if (existing) {
-      const newQuantity = existing.quantity + (quantity || 1)
+      const newQuantity = existing.quantity + requestedQty
 
       // Validate stock for new quantity
       if (newQuantity > product.stock) {
@@ -193,7 +205,6 @@ export async function POST(request: NextRequest) {
     }
 
     // Validate requested quantity against stock
-    const requestedQty = quantity || 1
     if (requestedQty > product.stock) {
       return NextResponse.json(
         { success: false, error: `Only ${product.stock} items available in stock` },
