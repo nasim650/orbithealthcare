@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react'
 import Image from 'next/image'
+import { useQuery } from '@tanstack/react-query'
 import {
   SlidersHorizontal, Grid3X3, List, ChevronRight, ChevronLeft, ChevronDown,
   X, Home, Search, Package, ShoppingBag, Leaf, Mic, Star, StarHalf,
@@ -376,88 +377,113 @@ export default function ProductsPage() {
     return chips
   }, [selectedCategories, selectedSubcategories, appliedPriceRange, minRating, selectedOrigins, inStockOnly, minDiscount, searchQuery, categories, toggleCategory, toggleSubcategory, toggleOrigin, clearSearch])
 
-  // ── Load products ──
-  const loadProducts = useCallback(async (pageNum: number, append: boolean = false) => {
-    if (append) setLoadingMore(true)
-    else setLoading(true)
+  // ── Product query params (shared by the filter query and load-more) ──
+  const buildProductsParams = useCallback((pageNum: number) => {
+    const params = new URLSearchParams()
+    params.set('page', String(pageNum))
+    params.set('limit', String(PAGE_SIZE))
+    params.set('status', 'active')
 
-    try {
-      const params = new URLSearchParams()
-      params.set('page', String(pageNum))
-      params.set('limit', String(PAGE_SIZE))
-      params.set('status', 'active')
+    // Sort
+    if (sort === 'relevance' || sort === 'rating') {
+      params.set('sort', sort)
+    } else if (sort === 'price_asc') params.set('sort', 'price_asc')
+    else if (sort === 'price_desc') params.set('sort', 'price_desc')
+    else if (sort === 'newest') params.set('sort', 'newest')
+    else if (sort === 'best_selling') params.set('sort', 'best_selling')
 
-      // Sort
-      if (sort === 'relevance' || sort === 'rating') {
-        params.set('sort', sort)
-      } else if (sort === 'price_asc') params.set('sort', 'price_asc')
-      else if (sort === 'price_desc') params.set('sort', 'price_desc')
-      else if (sort === 'newest') params.set('sort', 'newest')
-      else if (sort === 'best_selling') params.set('sort', 'best_selling')
+    // Category
+    if (selectedCategories.length > 0) {
+      params.set('categories', selectedCategories.join(','))
+    }
 
-      // Category
-      if (selectedCategories.length > 0) {
-        params.set('categories', selectedCategories.join(','))
-      }
+    // Subcategory
+    if (selectedSubcategories.length > 0) {
+      params.set('subcategoryId', selectedSubcategories.join(','))
+    }
 
-      // Subcategory
-      if (selectedSubcategories.length > 0) {
-        params.set('subcategoryId', selectedSubcategories.join(','))
-      }
+    // Price
+    if (appliedPriceRange[0] > 0) params.set('minPrice', String(appliedPriceRange[0]))
+    if (appliedPriceRange[1] < 5000) params.set('maxPrice', String(appliedPriceRange[1]))
 
-      // Price
-      if (appliedPriceRange[0] > 0) params.set('minPrice', String(appliedPriceRange[0]))
-      if (appliedPriceRange[1] < 5000) params.set('maxPrice', String(appliedPriceRange[1]))
+    // Search
+    if (searchQuery) params.set('search', searchQuery)
 
-      // Search
-      if (searchQuery) params.set('search', searchQuery)
+    // Rating
+    if (minRating > 0) params.set('minRating', String(minRating))
 
-      // Rating
-      if (minRating > 0) params.set('minRating', String(minRating))
+    // Origin
+    if (selectedOrigins.length > 0) params.set('origin', selectedOrigins.join(','))
 
-      // Origin
-      if (selectedOrigins.length > 0) params.set('origin', selectedOrigins.join(','))
+    // In stock
+    if (inStockOnly) params.set('inStock', 'true')
 
-      // In stock
-      if (inStockOnly) params.set('inStock', 'true')
+    // Min discount
+    if (minDiscount > 0) params.set('minDiscount', String(minDiscount))
 
-      // Min discount
-      if (minDiscount > 0) params.set('minDiscount', String(minDiscount))
+    return params.toString()
+  }, [sort, selectedCategories, selectedSubcategories, appliedPriceRange, searchQuery, minRating, selectedOrigins, inStockOnly, minDiscount])
 
-      const res = await fetch(`/api/products?${params.toString()}`)
+  // ── Filter-driven first-page load (TanStack Query) ──
+  // Keyed by the full filter set: React Query only ever exposes data for
+  // the CURRENT key, so a slow response for old filters can no longer
+  // clobber newer results (the previous out-of-order race).
+  const filterKey = useMemo(() => ({
+    sort, selectedCategories, selectedSubcategories, appliedPriceRange,
+    searchQuery, minRating, selectedOrigins, inStockOnly, minDiscount,
+  }), [sort, selectedCategories, selectedSubcategories, appliedPriceRange, searchQuery, minRating, selectedOrigins, inStockOnly, minDiscount])
+
+  const productsQuery = useQuery({
+    queryKey: ['products', 'list', filterKey],
+    queryFn: async () => {
+      const res = await fetch(`/api/products?${buildProductsParams(1)}`)
       if (!res.ok) throw new Error('Failed to load products')
       const data = await res.json()
+      return { prods: extractItems<Product>(data), pagination: extractPagination(data) }
+    },
+  })
 
+  useEffect(() => {
+    if (productsQuery.isError) {
+      setProducts([])
+      setLoading(false)
+      return
+    }
+    if (!productsQuery.data) {
+      setLoading(true)
+      return
+    }
+    setProducts(productsQuery.data.prods)
+    setTotalProducts(productsQuery.data.pagination.total || 0)
+    setHasMore(1 < (productsQuery.data.pagination.totalPages || 1))
+    setLoading(false)
+  }, [productsQuery.data, productsQuery.isError])
+
+  // ── Load more (manual append; the first page is owned by the query) ──
+  const loadMore = useCallback(async (pageNum: number) => {
+    setLoadingMore(true)
+    try {
+      const res = await fetch(`/api/products?${buildProductsParams(pageNum)}`)
+      if (!res.ok) throw new Error('Failed to load products')
+      const data = await res.json()
       const prods = extractItems<Product>(data)
       const pagination = extractPagination(data)
-
-      if (append) {
-        setProducts((prev) => [...prev, ...prods])
-      } else {
-        setProducts(prods)
-      }
+      setProducts((prev) => [...prev, ...prods])
       setTotalProducts(pagination.total || 0)
       setHasMore(pageNum < (pagination.totalPages || 1))
     } catch (error) {
       console.error('Failed to load products:', error)
-      if (!append) setProducts([])
     } finally {
-      setLoading(false)
       setLoadingMore(false)
     }
-  }, [sort, selectedCategories, selectedSubcategories, appliedPriceRange, searchQuery, minRating, selectedOrigins, inStockOnly, minDiscount])
-
-  // ── Reload on filter change ──
-  useEffect(() => {
-    loadProducts(1, false)
-  }, [loadProducts])
+  }, [buildProductsParams])
 
   // ── Load more ──
   const handleLoadMore = useCallback(() => {
     const nextPage = page + 1
     setPage(nextPage)
-    loadProducts(nextPage, true)
-  }, [page, loadProducts])
+    loadMore(nextPage)
+  }, [page, loadMore])
 
   // ── Close suggestions on outside click ──
   useEffect(() => {

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState, useMemo, useRef, useCallback } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import Image from 'next/image'
 import { sanitizeHtml } from '@/lib/sanitize'
 import {
@@ -340,86 +341,109 @@ export default function ProductDetailPage() {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  // Fetch product data
+  // Fetch product data — keyed by productId via TanStack Query: React
+  // Query only exposes data for the CURRENT key, so a slow response for a
+  // previously viewed product can never clobber the one on screen (the
+  // old out-of-order race when navigating quickly between products).
+  const productQuery = useQuery({
+    queryKey: ['product', productId, 'detail'],
+    enabled: Boolean(productId),
+    queryFn: async () => {
+      const [productResponse, reviewsData] = await Promise.all([
+        fetch(`/api/products/${productId}`).then((r) => r.json()),
+        fetch(`/api/reviews?productId=${productId}`).then((r) => r.json()).catch(() => []),
+      ])
+      return {
+        product: (productResponse?.data || productResponse) as ProductDetail | null,
+        reviews: extractItems<Review>(reviewsData),
+      }
+    },
+  })
+
+  // Reset view state when navigating to a different product.
   useEffect(() => {
     if (!productId) return
-    setLoading(true)
     setSelectedImage(0)
     setQuantity(1)
     setShowVideo(false)
+    setLoading(true)
+  }, [productId])
 
+  useEffect(() => {
+    if (productQuery.isError) {
+      setProduct(null)
+      setLoading(false)
+      return
+    }
+    const data = productQuery.data
+    if (!data) return // still pending for the current key
+
+    const productData = data.product
+    setProduct(productData)
+    setReviews(data.reviews)
+    if (productData?.id) addRecentlyViewed(productData.id)
+    setLoading(false)
+    if (!productData?.id) return
+
+    // ── Cross-category recommendations ──
+    // "Customers Also Viewed" uses same-category products.
+    // "You May Also Like" surfaces products from OTHER categories so
+    // users can discover more (e.g. Rice & Grains → Spices / Lentils).
+    // When there aren't enough cross-category products, we fall back
+    // to filling the grid with same-category products.
+    const currentCatSlug = productData.category?.slug
     Promise.all([
-      fetch(`/api/products/${productId}`).then((r) => r.json()),
-      fetch(`/api/reviews?productId=${productId}`).then((r) => r.json()).catch(() => []),
-    ])
-      .then(([productResponse, reviewsData]) => {
-        const productData = productResponse?.data || productResponse
-        setProduct(productData)
-        setReviews(extractItems<Review>(reviewsData))
-        addRecentlyViewed(productData.id)
-
-        // ── Cross-category recommendations ──
-        // "Customers Also Viewed" uses same-category products.
-        // "You May Also Like" surfaces products from OTHER categories so
-        // users can discover more (e.g. Rice & Grains → Spices / Lentils).
-        // When there aren't enough cross-category products, we fall back
-        // to filling the grid with same-category products.
-        const currentCatSlug = productData.category?.slug
-        Promise.all([
-          currentCatSlug
-            ? fetch(`/api/products?category=${currentCatSlug}&limit=8&status=active`)
-                .then((r) => r.json())
-                .then((d) =>
-                  extractItems<RelatedProduct>(d).filter(
-                    (p) => p.id !== productData.id
-                  )
-                )
-                .catch(() => [] as RelatedProduct[])
-            : Promise.resolve([] as RelatedProduct[]),
-          fetch(`/api/products?status=active&limit=8`)
+      currentCatSlug
+        ? fetch(`/api/products?category=${currentCatSlug}&limit=8&status=active`)
             .then((r) => r.json())
             .then((d) =>
               extractItems<RelatedProduct>(d).filter(
                 (p) => p.id !== productData.id
               )
             )
-            .catch(() => [] as RelatedProduct[]),
-        ]).then(([sameCat, allActive]) => {
-          // "Customers Also Viewed" — same-category products.
-          if (sameCat.length > 0) {
-            setAlsoViewedProducts(sameCat.slice(0, 6))
-          }
+            .catch(() => [] as RelatedProduct[])
+        : Promise.resolve([] as RelatedProduct[]),
+      fetch(`/api/products?status=active&limit=8`)
+        .then((r) => r.json())
+        .then((d) =>
+          extractItems<RelatedProduct>(d).filter(
+            (p) => p.id !== productData.id
+          )
+        )
+        .catch(() => [] as RelatedProduct[]),
+    ]).then(([sameCat, allActive]) => {
+      // "Customers Also Viewed" — same-category products.
+      if (sameCat.length > 0) {
+        setAlsoViewedProducts(sameCat.slice(0, 6))
+      }
 
-          // "You May Also Like" — cross-category recommendations.
-          // Filter OUT products in the same category as the current product.
-          const crossCat = currentCatSlug
-            ? allActive.filter((p) => p.category?.slug !== currentCatSlug)
-            : allActive
-          const desired = 8
-          const result = [...crossCat.slice(0, desired)]
-          // Fall back to same-category products if cross-category is sparse.
-          if (result.length < desired) {
-            const filler = sameCat
-              .filter((p) => !result.some((r) => r.id === p.id))
-              .slice(0, desired - result.length)
-            result.push(...filler)
-          }
-          setRelatedProducts(result.slice(0, desired))
-        })
+      // "You May Also Like" — cross-category recommendations.
+      // Filter OUT products in the same category as the current product.
+      const crossCat = currentCatSlug
+        ? allActive.filter((p) => p.category?.slug !== currentCatSlug)
+        : allActive
+      const desired = 8
+      const result = [...crossCat.slice(0, desired)]
+      // Fall back to same-category products if cross-category is sparse.
+      if (result.length < desired) {
+        const filler = sameCat
+          .filter((p) => !result.some((r) => r.id === p.id))
+          .slice(0, desired - result.length)
+        result.push(...filler)
+      }
+      setRelatedProducts(result.slice(0, desired))
+    })
 
-        fetch(`/api/products?status=active&limit=4`)
-          .then((r) => r.json())
-          .then((d) => {
-            const prods = extractItems<RelatedProduct>(d).filter(
-              (p) => p.id !== productData.id
-            )
-            setFrequentlyBoughtTogether(prods.slice(0, 3))
-          })
-          .catch(() => {})
+    fetch(`/api/products?status=active&limit=4`)
+      .then((r) => r.json())
+      .then((d) => {
+        const prods = extractItems<RelatedProduct>(d).filter(
+          (p) => p.id !== productData.id
+        )
+        setFrequentlyBoughtTogether(prods.slice(0, 3))
       })
-      .catch(() => setProduct(null))
-      .finally(() => setLoading(false))
-  }, [productId, addRecentlyViewed])
+      .catch(() => {})
+  }, [productQuery.data, productQuery.isError, addRecentlyViewed])
 
   // Reset Frequently-Bought-Together selection whenever the product changes.
   // The current product is always pre-selected and cannot be removed.
