@@ -80,6 +80,15 @@ export async function POST(
       )
     }
 
+    // Cancellation requires authentication (null caller must never match a
+    // guest order's null userId).
+    if (!userId) {
+      return NextResponse.json(
+        { success: false, error: 'Authentication required' },
+        { status: 401 }
+      )
+    }
+
     // Non-admin users can only cancel their own orders
     if (!isAdmin(role) && order.userId !== userId) {
       return NextResponse.json(

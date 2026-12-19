@@ -23,6 +23,15 @@ export async function GET(
       )
     }
 
+    // Status history requires authentication (null caller must never match a
+    // guest order's null userId).
+    if (!userId) {
+      return NextResponse.json(
+        { success: false, error: 'Authentication required' },
+        { status: 401 }
+      )
+    }
+
     if (!isAdmin(role) && order.userId !== userId) {
       return NextResponse.json(
         { success: false, error: 'Forbidden' },

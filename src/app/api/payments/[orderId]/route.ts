@@ -26,6 +26,15 @@ export async function GET(
       )
     }
 
+    // Payment details require authentication (null caller must never match a
+    // guest order's null userId).
+    if (!userId) {
+      return NextResponse.json(
+        { success: false, error: 'Authentication required' },
+        { status: 401 }
+      )
+    }
+
     if (!isAdmin(role) && order.userId !== userId) {
       return NextResponse.json(
         { success: false, error: 'Forbidden' },

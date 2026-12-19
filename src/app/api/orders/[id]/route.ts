@@ -152,6 +152,15 @@ export async function GET(
       )
     }
 
+    // Order access requires authentication (guest orders have no anonymous
+    // self-service: a null caller userId must never match a null order.userId).
+    if (!userId) {
+      return NextResponse.json(
+        { success: false, error: 'Authentication required' },
+        { status: 401 }
+      )
+    }
+
     // Non-admin users can only see their own orders
     if (!isAdmin(role) && order.userId !== userId) {
       return NextResponse.json(
