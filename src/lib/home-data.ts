@@ -1,4 +1,5 @@
 import { db } from '@/lib/db'
+import { getCachedData } from '@/lib/cache'
 
 // Homepage initial data — fetched on the server (RSC) and passed into the
 // client shell so the first paint contains real content instead of an
@@ -59,46 +60,55 @@ export interface HomeInitialData {
 export async function getHomeInitialData(): Promise<HomeInitialData> {
   const now = new Date()
 
+  // Cached with the existing collection keys so the standard mutations'
+  // prefix sweeps (banners*/categories*/product*) also invalidate these
+  // server-render entries.
   const [banners, categories, products] = await Promise.all([
-    // Public banners: active and within their date window (mirrors
-    // /api/banners where clause), default limit 10, sortOrder asc.
-    db.banner.findMany({
-      where: {
-        isActive: true,
-        OR: [
-          { startDate: null, endDate: null },
-          { startDate: { lte: now }, endDate: { gte: now } },
-          { startDate: { lte: now }, endDate: null },
-          { startDate: null, endDate: { gte: now } },
-        ],
-      },
-      orderBy: { sortOrder: 'asc' },
-      take: 10,
-    }),
+    getCachedData({ key: 'banners:home', tags: ['banners'], revalidate: 600 }, () =>
+      // Public banners: active and within their date window (mirrors
+      // /api/banners where clause), default limit 10, sortOrder asc.
+      db.banner.findMany({
+        where: {
+          isActive: true,
+          OR: [
+            { startDate: null, endDate: null },
+            { startDate: { lte: now }, endDate: { gte: now } },
+            { startDate: { lte: now }, endDate: null },
+            { startDate: null, endDate: { gte: now } },
+          ],
+        },
+        orderBy: { sortOrder: 'asc' },
+        take: 10,
+      })
+    ),
 
-    // Categories with active subcategories, default limit 10 (mirrors
-    // GET /api/categories called without params).
-    db.category.findMany({
-      include: {
-        subcategories: { where: { isActive: true }, orderBy: { sortOrder: 'asc' } },
-      },
-      orderBy: { sortOrder: 'asc' },
-      take: 10,
-    }),
+    getCachedData({ key: 'categories:home', tags: ['categories'], revalidate: 600 }, () =>
+      // Categories with active subcategories, default limit 10 (mirrors
+      // GET /api/categories called without params).
+      db.category.findMany({
+        include: {
+          subcategories: { where: { isActive: true }, orderBy: { sortOrder: 'asc' } },
+        },
+        orderBy: { sortOrder: 'asc' },
+        take: 10,
+      })
+    ),
 
-    // Active products, newest first, with the relations HomePage derives
-    // its sections from (mirrors GET /api/products?limit=50).
-    db.product.findMany({
-      where: { status: 'active' },
-      include: {
-        images: { orderBy: { sortOrder: 'asc' } },
-        category: { select: { name: true, slug: true } },
-        subcategory: true,
-        reviews: { where: { isApproved: true }, select: { rating: true } },
-      },
-      orderBy: { createdAt: 'desc' },
-      take: 50,
-    }),
+    getCachedData({ key: 'products:home', tags: ['products'], revalidate: 600 }, () =>
+      // Active products, newest first, with the relations HomePage derives
+      // its sections from (mirrors GET /api/products?limit=50).
+      db.product.findMany({
+        where: { status: 'active' },
+        include: {
+          images: { orderBy: { sortOrder: 'asc' } },
+          category: { select: { name: true, slug: true } },
+          subcategory: true,
+          reviews: { where: { isApproved: true }, select: { rating: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 50,
+      })
+    ),
   ])
 
   // Prisma returns null for absent optional strings while the client
