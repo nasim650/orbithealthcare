@@ -73,3 +73,35 @@ export async function invalidateCache(keys: string[], tags: string[]) {
     revalidateTag(tag);
   }
 }
+
+/**
+ * Invalidates Redis keys by PREFIX (via SCAN) plus Next.js tags.
+ *
+ * Collection caches are stored under parameterized keys
+ * (`products:public:...`, `categories:::true:1:10`, ...) — deleting the
+ * bare collection name never matched them, so mutations left stale data
+ * for the full TTL. Use this for collection mutations instead.
+ */
+export async function invalidateCacheByPrefix(prefixes: string[], tags: string[]) {
+  try {
+    if (process.env.REDIS_URL && redis && prefixes.length > 0) {
+      for (const prefix of prefixes) {
+        let cursor = '0'
+        do {
+          const [next, keys] = await redis.scan(cursor, 'MATCH', `${prefix}*`, 'COUNT', 200)
+          cursor = next
+          if (keys.length > 0) {
+            await redis.del(...keys)
+          }
+        } while (cursor !== '0')
+      }
+    }
+  } catch (e) {
+    console.error(`[Redis Prefix Invalidate Error] Prefixes: ${prefixes.join(', ')}`, e)
+  }
+
+  for (const tag of tags) {
+    // @ts-ignore - Next.js 15 canary typing issue
+    revalidateTag(tag)
+  }
+}

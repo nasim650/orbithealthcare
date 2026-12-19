@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { getUserRoleFromRequest, isAdmin, slugify, getPaginationParams, paginatedResponse } from '@/lib/utils'
-import { getCachedData, invalidateCache } from '@/lib/cache'
+import { getCachedData, invalidateCacheByPrefix } from '@/lib/cache'
 
 export async function GET(request: NextRequest) {
   try {
@@ -91,7 +91,7 @@ export async function POST(request: NextRequest) {
     })
 
     // Invalidate categories cache on mutation
-    await invalidateCache(['categories'], ['categories'])
+    await invalidateCacheByPrefix(['categories'], ['categories'])
 
     return NextResponse.json({ success: true, data: category }, { status: 201 })
   } catch (error) {

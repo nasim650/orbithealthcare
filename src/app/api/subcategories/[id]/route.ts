@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { getUserRoleFromRequest, isAdmin, slugify } from '@/lib/utils'
 import { deleteManagedMedia } from '@/lib/media'
+import { invalidateCacheByPrefix } from '@/lib/cache'
 
 export async function PUT(
   request: NextRequest,
@@ -30,6 +31,9 @@ export async function PUT(
     if (isActive !== undefined) data.isActive = isActive
 
     const subcategory = await db.subcategory.update({ where: { id }, data })
+
+    // The cached categories payload embeds subcategories
+    await invalidateCacheByPrefix(['categories'], ['categories'])
 
     return NextResponse.json({ success: true, data: subcategory })
   } catch (error) {
@@ -61,6 +65,9 @@ export async function DELETE(
     })
     await db.subcategory.delete({ where: { id } })
     await deleteManagedMedia([subcategory?.image])
+
+    // The cached categories payload embeds subcategories
+    await invalidateCacheByPrefix(['categories'], ['categories'])
 
     return NextResponse.json({ success: true, data: null })
   } catch (error) {

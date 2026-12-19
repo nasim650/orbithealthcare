@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { getUserRoleFromRequest, getUserIdFromRequest, isAdmin, slugify, getPaginationParams, paginatedResponse } from '@/lib/utils'
 import { createAuditLog } from '@/lib/audit'
-import { getCachedData, invalidateCache } from '@/lib/cache'
+import { getCachedData, invalidateCacheByPrefix } from '@/lib/cache'
 
 // Helper for GET logic so we can wrap it
 async function fetchProductsData(url: URL, request: NextRequest) {
@@ -344,7 +344,7 @@ export async function POST(request: NextRequest) {
       include: { images: true }
     })
 
-    await invalidateCache(['products'], ['products'])
+    await invalidateCacheByPrefix(['products'], ['products'])
 
     const userId = await getUserIdFromRequest(request)
     if (userId) {

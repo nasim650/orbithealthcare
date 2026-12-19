@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { getUserRoleFromRequest, isAdmin } from '@/lib/utils'
+import { invalidateCache } from '@/lib/cache'
 
 export async function GET(
   request: NextRequest,
@@ -72,6 +73,9 @@ export async function PUT(
       },
     })
 
+    // Per-key edits previously skipped invalidation (1-hour stale reads)
+    await invalidateCache(['site-config:admin', 'site-config:public'], ['site-config'])
+
     return NextResponse.json({ success: true, data: config })
   } catch (error) {
     console.error('Update site config error:', error)
@@ -97,6 +101,8 @@ export async function DELETE(
 
     const { key } = await params
     await db.siteConfig.delete({ where: { key } })
+
+    await invalidateCache(['site-config:admin', 'site-config:public'], ['site-config'])
 
     return NextResponse.json({ success: true, data: null })
   } catch (error) {

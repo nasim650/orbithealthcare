@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { getUserRoleFromRequest, isAdmin, slugify, getPaginationParams, paginatedResponse } from '@/lib/utils'
+import { invalidateCacheByPrefix } from '@/lib/cache'
 
 export async function GET(request: NextRequest) {
   try {
@@ -68,6 +69,9 @@ export async function POST(request: NextRequest) {
         isActive: isActive ?? true,
       },
     })
+
+    // The cached categories payload embeds subcategories
+    await invalidateCacheByPrefix(['categories'], ['categories'])
 
     return NextResponse.json({ success: true, data: subcategory }, { status: 201 })
   } catch (error) {
