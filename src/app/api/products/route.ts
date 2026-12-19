@@ -260,12 +260,28 @@ async function fetchProductsData(url: URL, request: NextRequest) {
   }
 }
 
+// Params that affect product-list responses. Used to build a normalized
+// cache key: unknown params are dropped and known ones are sorted, so an
+// attacker cannot flood Redis with unbounded keys by appending junk query
+// strings (every distinct url.search used to create a fresh 600s key).
+const PRODUCT_CACHE_PARAMS = new Set([
+  'page', 'limit', 'sort', 'order', 'search', 'category', 'categoryId', 'status',
+  'isFeatured', 'isBestSeller', 'isNewArrival', 'inStock', 'tags', 'categories',
+  'minRating', 'origin', 'minDiscount', 'minPrice', 'maxPrice', 'includeFacets',
+  'userId', 'compareIds',
+])
+
 export async function GET(request: NextRequest) {
   try {
     const url = new URL(request.url)
     const role = await getUserRoleFromRequest(request)
     const isAdminUser = isAdmin(role)
-    const cacheKey = `products:${isAdminUser ? 'admin' : 'public'}:${url.search}`
+    const normalizedQuery = [...url.searchParams.entries()]
+      .filter(([key]) => PRODUCT_CACHE_PARAMS.has(key))
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([key, value]) => `${key}=${value}`)
+      .join('&')
+    const cacheKey = `products:${isAdminUser ? 'admin' : 'public'}:${normalizedQuery}`
 
     // Call layered fetcher
     const responseData = await getCachedData(
