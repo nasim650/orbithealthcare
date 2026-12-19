@@ -40,17 +40,17 @@ async function fetchProductsData(url: URL, request: NextRequest) {
 
   const where: Record<string, unknown> = {}
 
-  if (status) {
-    where.status = status
-  } else {
-    try {
-      const role = await getUserRoleFromRequest(request)
-      if (!isAdmin(role)) {
-        where.status = 'active'
-      }
-    } catch(e) {
+  // Only admins may filter by an arbitrary status; everyone else is pinned
+  // to active products so unpublished inventory never leaks publicly.
+  try {
+    const role = await getUserRoleFromRequest(request)
+    if (status && isAdmin(role)) {
+      where.status = status
+    } else {
       where.status = 'active'
     }
+  } catch {
+    where.status = 'active'
   }
 
   if (categoryId) {

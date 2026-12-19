@@ -29,6 +29,17 @@ export async function GET(
       )
     }
 
+    // Non-admins only ever see active products (mirrors the list route).
+    if (product.status !== 'active') {
+      const role = await getUserRoleFromRequest(request).catch(() => null)
+      if (!isAdmin(role)) {
+        return NextResponse.json(
+          { success: false, error: 'Product not found' },
+          { status: 404 }
+        )
+      }
+    }
+
     // Calculate review statistics
     const totalReviews = product.reviews.length
     const avgRating = totalReviews > 0
