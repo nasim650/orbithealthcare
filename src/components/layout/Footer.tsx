@@ -470,7 +470,7 @@ export default function Footer() {
             exit={{ opacity: 0, y: 20, scale: 0.8 }}
             transition={{ duration: 0.2 }}
             onClick={scrollToTop}
-            className="fixed bottom-6 right-6 z-50 h-12 w-12 rounded-full bg-gradient-to-br from-emerald-600 to-emerald-700 text-white shadow-lg shadow-emerald-900/40 flex items-center justify-center hover:from-emerald-500 hover:to-emerald-600 hover:shadow-xl hover:scale-110 active:scale-95 transition-all duration-200 border border-emerald-400/20"
+            className="fixed bottom-24 right-6 lg:bottom-6 z-50 h-12 w-12 rounded-full bg-gradient-to-br from-emerald-600 to-emerald-700 text-white shadow-lg shadow-emerald-900/40 flex items-center justify-center hover:from-emerald-500 hover:to-emerald-600 hover:shadow-xl hover:scale-110 active:scale-95 transition-all duration-200 border border-emerald-400/20"
             aria-label="Back to top"
           >
             <ArrowUp className="h-5 w-5" />

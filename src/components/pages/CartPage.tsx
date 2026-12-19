@@ -568,7 +568,7 @@ export default function CartPage() {
 
             {/* Order Summary Sidebar (desktop) */}
             <div className="hidden lg:block">
-              <Card className="sticky top-4 shadow-md">
+              <Card className="sticky top-24 shadow-md">
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base flex items-center justify-between">
                     <span className="flex items-center gap-2">

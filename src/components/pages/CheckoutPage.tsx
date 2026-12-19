@@ -658,8 +658,8 @@ export default function CheckoutPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-muted/20 pb-12">
-      {/* Compact Header */}
-      <div className="bg-background border-b sticky top-0 z-30 shadow-sm">
+      {/* Compact Header — offset below the sticky navbar (z-50, ~64px) */}
+      <div className="bg-background border-b sticky top-16 z-30 shadow-sm">
         <div className="container mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity" onClick={() => navigate('home')}>
             {siteConfig?.logo ? (
@@ -1195,7 +1195,10 @@ export default function CheckoutPage() {
       </div>
 
       {/* Mobile Sticky Bottom Summary Bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-background border-t p-3 shadow-lg flex items-center justify-between">
+      <div
+        className="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-background border-t p-3 shadow-lg flex items-center justify-between"
+        style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}
+      >
         <div>
           <p className="text-[10px] text-muted-foreground">Total Payable</p>
           <p className="text-lg font-bold text-primary">{formatPrice(total)}</p>

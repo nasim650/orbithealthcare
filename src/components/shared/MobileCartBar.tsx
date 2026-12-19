@@ -28,9 +28,15 @@ export default function MobileCartBar() {
   const totalItems = useAppStore((s) => s.totalItems)
   const subtotal = useAppStore((s) => s.subtotal)
   const navigate = useAppStore((s) => s.navigate)
+  const currentPage = useAppStore((s) => s.currentPage)
 
   const itemCount = totalItems()
   const cartSubtotal = subtotal()
+
+  // The cart and checkout pages render their own fixed bottom bars
+  // (summary + Checkout / Place Order). This global bar must not stack
+  // on top of them — it previously covered "Place Order" on mobile.
+  if (currentPage === 'cart' || currentPage === 'checkout') return null
 
   return (
     <AnimatePresence>
