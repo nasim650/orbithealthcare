@@ -12,12 +12,19 @@ const TRACKING_STEPS = [
   { key: 'delivered', label: 'Delivered', description: 'Your order has been delivered', step: 5 },
 ] as const
 
-type OrderStatus = 'pending' | 'confirmed' | 'processing' | 'shipped' | 'out_for_delivery' | 'delivered' | 'cancelled' | 'returned'
+type OrderStatus = 'pending' | 'confirmed' | 'processing' | 'packed' | 'ready_to_ship' | 'shipped' | 'out_for_delivery' | 'delivered' | 'cancelled' | 'returned'
 
+// Merged vocabulary shared with src/lib/order-status.ts (the admin UI's
+// single source of truth). packed/ready_to_ship were previously missing
+// here, so the admin selector could never persist them (400) — three live
+// orders were stuck in ready_to_ship. shipped keeps a direct edge from
+// processing for backward compatibility.
 const ALLOWED_ORDER_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
   pending: ['confirmed', 'cancelled'],
   confirmed: ['processing', 'cancelled'],
-  processing: ['shipped', 'cancelled'],
+  processing: ['packed', 'shipped', 'cancelled'],
+  packed: ['ready_to_ship', 'shipped', 'cancelled'],
+  ready_to_ship: ['shipped', 'cancelled'],
   shipped: ['out_for_delivery', 'returned'],
   out_for_delivery: ['delivered', 'returned'],
   delivered: ['returned'],
@@ -30,6 +37,8 @@ function getOrderStep(status: string): number {
     pending: 1,
     confirmed: 1,
     processing: 2,
+    packed: 2,
+    ready_to_ship: 3,
     shipped: 3,
     out_for_delivery: 4,
     delivered: 5,

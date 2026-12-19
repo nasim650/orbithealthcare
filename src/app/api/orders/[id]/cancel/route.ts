@@ -18,6 +18,8 @@ function getOrderStep(status: string): number {
     pending: 1,
     confirmed: 1,
     processing: 2,
+    packed: 2,
+    ready_to_ship: 3,
     shipped: 3,
     out_for_delivery: 4,
     delivered: 5,

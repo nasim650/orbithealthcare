@@ -4,7 +4,7 @@
 // new status values can be introduced without any database schema change.
 //
 // Production flow:
-//   pending → confirmed → processing → packed → ready_to_ship → shipped → delivered
+//   pending → confirmed → processing → packed → ready_to_ship → shipped → out_for_delivery → delivered
 //
 // Terminal states:
 //   cancelled, returned
@@ -18,6 +18,7 @@ import {
   Box,
   Send,
   Truck,
+  MapPin,
   Home,
   XCircle,
   RotateCcw,
@@ -33,6 +34,7 @@ export const ORDER_STATUS = {
   PACKED: 'packed',
   READY_TO_SHIP: 'ready_to_ship',
   SHIPPED: 'shipped',
+  OUT_FOR_DELIVERY: 'out_for_delivery',
   DELIVERED: 'delivered',
   CANCELLED: 'cancelled',
   RETURNED: 'returned',
@@ -48,6 +50,7 @@ export const PRODUCTION_FLOW: OrderStatusValue[] = [
   ORDER_STATUS.PACKED,
   ORDER_STATUS.READY_TO_SHIP,
   ORDER_STATUS.SHIPPED,
+  ORDER_STATUS.OUT_FOR_DELIVERY,
   ORDER_STATUS.DELIVERED,
 ]
 
@@ -137,6 +140,16 @@ export const STATUS_META: Record<string, StatusMeta> = {
     dotClass: 'bg-orange-500 shadow-orange-200',
     lineClass: 'bg-orange-200',
     iconColor: 'text-orange-600',
+  },
+  [ORDER_STATUS.OUT_FOR_DELIVERY]: {
+    label: 'Out for Delivery',
+    shortLabel: 'Out for Delivery',
+    description: 'Order is out with the delivery rider',
+    icon: MapPin,
+    badgeClass: 'bg-blue-100 text-blue-800 border-blue-200',
+    dotClass: 'bg-blue-500 shadow-blue-200',
+    lineClass: 'bg-blue-200',
+    iconColor: 'text-blue-600',
   },
   [ORDER_STATUS.DELIVERED]: {
     label: 'Delivered',
