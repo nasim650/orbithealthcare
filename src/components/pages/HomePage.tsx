@@ -539,8 +539,17 @@ function DealOfTheDaySection({ product, navigate }: {
   const [adding, setAdding] = useState(false)
   const [added, setAdded] = useState(false)
 
-  // Stable "X% claimed" demo value (60–90%) picked once per mount
-  const claimedPct = useRef<number>(Math.floor(Math.random() * 31) + 60)
+  // Deterministic "X% claimed" demo value (60–90%) derived from the product
+  // id — identical on server and client, so SSR hydration can never
+  // mismatch. (Math.random() here previously produced a different value
+  // during hydration and broke the page with a React hydration error.)
+  const claimedPct = useMemo(() => {
+    let h = 0
+    for (let i = 0; i < product.id.length; i++) {
+      h = (h * 31 + product.id.charCodeAt(i)) >>> 0
+    }
+    return 60 + (h % 31)
+  }, [product.id])
 
   // Live countdown — tick every second until 23:59:59.999 today
   useEffect(() => {
@@ -732,13 +741,13 @@ function DealOfTheDaySection({ product, navigate }: {
                   <div className="flex items-center justify-between text-xs mb-1.5">
                     <span className="text-muted-foreground font-medium">Stock status</span>
                     <span className="font-semibold text-amber-700">
-                      {claimedPct.current}% claimed
+                      {claimedPct}% claimed
                     </span>
                   </div>
                   <div className="h-2.5 w-full rounded-full bg-amber-100 overflow-hidden">
                     <motion.div
                       initial={{ width: 0 }}
-                      animate={{ width: `${claimedPct.current}%` }}
+                      animate={{ width: `${claimedPct}%` }}
                       transition={{ duration: 1, ease: 'easeOut' }}
                       className="h-full rounded-full bg-gradient-to-r from-amber-500 to-orange-500"
                     />
