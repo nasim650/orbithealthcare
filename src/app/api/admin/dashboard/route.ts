@@ -100,30 +100,117 @@ export async function GET(request: NextRequest) {
       }),
     ])
 
-    // Low stock products - always return as array of objects
-    const lowStockProducts = await db.product.findMany({
-      where: { stock: { lt: 10 }, status: 'active' },
-      select: {
-        id: true,
-        name: true,
-        stock: true,
-        price: true,
-        discountPrice: true,
-        images: { where: { isFeatured: true }, take: 1, select: { url: true } },
-        category: { select: { name: true } },
-      },
-      take: 10,
-      orderBy: { stock: 'asc' },
-    })
+    const sixMonthsAgo = new Date()
+    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6)
 
-    // Top products by revenue (top 5)
-    const topProductsRaw = await db.orderItem.groupBy({
-      by: ['productId'],
-      _sum: { quantity: true },
-      _count: { id: true },
-      orderBy: { _sum: { quantity: 'desc' } },
-      take: 5,
-    })
+    // Independent queries run concurrently (previously: ~8 sequential
+    // round-trips). Only topProductDetails depends on an earlier result.
+    const [
+      lowStockProducts,
+      topProductsRaw,
+      monthlyRevenueRows,
+      orderStatusBreakdown,
+      printQueueStats,
+      loyaltyStats,
+    ] = await Promise.all([
+      db.product.findMany({
+        where: { stock: { lt: 10 }, status: 'active' },
+        select: {
+          id: true,
+          name: true,
+          stock: true,
+          price: true,
+          discountPrice: true,
+          images: { where: { isFeatured: true }, take: 1, select: { url: true } },
+          category: { select: { name: true } },
+        },
+        take: 10,
+        orderBy: { stock: 'asc' },
+      }),
+
+      // Top products by revenue (top 5)
+      db.orderItem.groupBy({
+        by: ['productId'],
+        _sum: { quantity: true },
+        _count: { id: true },
+        orderBy: { _sum: { quantity: 'desc' } },
+        take: 5,
+      }),
+
+      // Monthly revenue (last 6 months) aggregated in the database —
+      // previously every paid order of the period was loaded into JS.
+      db.$queryRaw<{ month: string; revenue: number }[]>`
+        SELECT to_char("createdAt", 'YYYY-MM') AS month,
+               SUM("totalAmount") AS revenue
+        FROM "Order"
+        WHERE "paymentStatus" = 'paid' AND "createdAt" >= ${sixMonthsAgo}
+        GROUP BY 1
+        ORDER BY 1
+      `,
+
+      // Order status breakdown
+      db.order.groupBy({
+        by: ['orderStatus'],
+        _count: { id: true },
+      }),
+
+      // Print Queue stats
+      (async () => {
+        const [pending, printing, printed, failed, recent] = await Promise.all([
+          db.printQueue.count({ where: { status: 'PENDING' } }),
+          db.printQueue.count({ where: { status: 'PRINTING' } }),
+          db.printQueue.count({ where: { status: 'PRINTED' } }),
+          db.printQueue.count({ where: { status: 'FAILED' } }),
+          db.printQueue.findMany({
+            take: 5,
+            orderBy: { createdAt: 'desc' },
+            include: {
+              order: {
+                select: {
+                  id: true,
+                  orderNumber: true,
+                  guestName: true,
+                },
+              },
+            },
+          }),
+        ])
+        return { pending, printing, printed, failed, recent }
+      })(),
+
+      // Loyalty Points stats
+      (async () => {
+        const [issued, redeemed, balance] = await Promise.all([
+          db.loyaltyPoint.aggregate({
+            where: { points: { gt: 0 } },
+            _sum: { points: true },
+          }),
+          db.loyaltyPoint.aggregate({
+            where: { points: { lt: 0 } },
+            _sum: { points: true },
+          }),
+          db.user.aggregate({
+            _sum: { loyaltyBalance: true },
+          }),
+        ])
+        return { issued, redeemed, balance }
+      })(),
+    ])
+
+    const monthlyRevenue: Record<string, number> = {}
+    for (const row of monthlyRevenueRows) {
+      monthlyRevenue[row.month] = Number(row.revenue)
+    }
+
+    const printQueuePending = printQueueStats.pending
+    const printQueuePrinting = printQueueStats.printing
+    const printQueuePrinted = printQueueStats.printed
+    const printQueueFailed = printQueueStats.failed
+    const recentPrintQueueItems = printQueueStats.recent
+
+    const totalLoyaltyIssued = loyaltyStats.issued
+    const totalLoyaltyRedeemed = loyaltyStats.redeemed
+    const totalLoyaltyBalance = loyaltyStats.balance
 
     // Fetch product details for top products
     const topProductIds = topProductsRaw.map((p) => p.productId)
@@ -166,72 +253,6 @@ export async function GET(request: NextRequest) {
     const ordersChange = lastMonthOrdersCount > 0
       ? Number(((((currentMonthOrdersCount - lastMonthOrdersCount) / lastMonthOrdersCount) * 100)).toFixed(1))
       : currentMonthOrdersCount > 0 ? 100 : 0
-
-    // Order status breakdown
-    const orderStatusBreakdown = await db.order.groupBy({
-      by: ['orderStatus'],
-      _count: { id: true },
-    })
-
-    // Monthly revenue (last 6 months)
-    const sixMonthsAgo = new Date()
-    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6)
-
-    const monthlyOrders = await db.order.findMany({
-      where: {
-        createdAt: { gte: sixMonthsAgo },
-        paymentStatus: 'paid',
-      },
-      select: { totalAmount: true, createdAt: true },
-    })
-
-    const monthlyRevenue: Record<string, number> = {}
-    for (const order of monthlyOrders) {
-      const key = order.createdAt.toISOString().slice(0, 7) // YYYY-MM
-      monthlyRevenue[key] = (monthlyRevenue[key] || 0) + order.totalAmount
-    }
-
-    // Print Queue stats
-    const [
-      printQueuePending,
-      printQueuePrinting,
-      printQueuePrinted,
-      printQueueFailed,
-      recentPrintQueueItems,
-    ] = await Promise.all([
-      db.printQueue.count({ where: { status: 'PENDING' } }),
-      db.printQueue.count({ where: { status: 'PRINTING' } }),
-      db.printQueue.count({ where: { status: 'PRINTED' } }),
-      db.printQueue.count({ where: { status: 'FAILED' } }),
-      db.printQueue.findMany({
-        take: 5,
-        orderBy: { createdAt: 'desc' },
-        include: {
-          order: {
-            select: {
-              id: true,
-              orderNumber: true,
-              guestName: true,
-            },
-          },
-        },
-      }),
-    ])
-
-    // Loyalty Points stats
-    const [totalLoyaltyIssued, totalLoyaltyRedeemed, totalLoyaltyBalance] = await Promise.all([
-      db.loyaltyPoint.aggregate({
-        where: { points: { gt: 0 } },
-        _sum: { points: true },
-      }),
-      db.loyaltyPoint.aggregate({
-        where: { points: { lt: 0 } },
-        _sum: { points: true },
-      }),
-      db.user.aggregate({
-        _sum: { loyaltyBalance: true },
-      }),
-    ])
 
     return NextResponse.json({
       success: true,
