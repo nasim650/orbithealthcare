@@ -5,6 +5,7 @@ import Image from 'next/image'
 import {
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   ShieldCheck,
   Truck,
   RefreshCw,
@@ -895,7 +896,7 @@ function BestSellersSection({ products, navigate }: {
                 {/* Top-Right Badge: Best Selling */}
                 <div className="absolute top-3 right-3 z-10">
                   <span className="inline-flex items-center gap-1 bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow-sm">
-                    🔥 Best Selling
+                    Best Selling
                   </span>
                 </div>
 
@@ -1304,7 +1305,7 @@ function FAQSection() {
 
   return (
     <AnimatedSection className="py-8 bg-white border-t border-stone-100">
-      <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 max-w-3xl">
+      <div className="w-full max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-10">
           <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 mb-2 font-semibold">
             সাধারণ প্রশ্ন উত্তর
@@ -1328,9 +1329,9 @@ function FAQSection() {
                   className="w-full p-4 text-left font-bold text-sm md:text-base text-foreground flex items-center justify-between gap-4"
                   onClick={() => setOpenIndex(isOpen ? null : i)}
                 >
-                  <span>{faq.q}</span>
-                  <span className={`h-6 w-6 rounded-full bg-white flex items-center justify-center border text-xs transition-transform ${isOpen ? 'rotate-180 bg-emerald-50 text-emerald-700' : ''}`}>
-                    ▼
+                  <span className="min-w-0">{faq.q}</span>
+                  <span className={`h-6 w-6 shrink-0 rounded-full bg-white flex items-center justify-center border transition-transform ${isOpen ? 'rotate-180 bg-emerald-50 text-emerald-700' : ''}`}>
+                    <ChevronDown className="h-3.5 w-3.5" />
                   </span>
                 </button>
                 <AnimatePresence>
@@ -1362,12 +1363,8 @@ function HomeLoadingSkeleton() {
     <div className="space-y-0">
       {/* Announcement bar skeleton */}
       <Skeleton className="h-9 w-full rounded-none" />
-      {/* Hero skeleton */}
-      <Skeleton className="h-64 md:h-[440px] w-full rounded-none" />
-      {/* Search skeleton */}
-      <div className="py-8 px-4">
-        <Skeleton className="h-12 max-w-2xl mx-auto rounded-full" />
-      </div>
+      {/* Hero skeleton — mirrors the real hero's responsive heights */}
+      <Skeleton className="h-52 sm:h-72 md:h-[400px] lg:h-[480px] w-full rounded-none" />
       {/* Category skeleton */}
       <div className="py-14">
         <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
@@ -1383,10 +1380,10 @@ function HomeLoadingSkeleton() {
       </div>
       {/* Flash sale skeleton */}
       <Skeleton className="h-72 w-full rounded-none" />
-      {/* Products skeleton */}
+      {/* Products skeleton — mirrors the real grid (2/3/5/6 cols) */}
       <div className="py-14">
         <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4 lg:gap-6">
             {Array.from({ length: 4 }).map((_, i) => (
               <Skeleton key={i} className="h-72 rounded-xl" />
             ))}
