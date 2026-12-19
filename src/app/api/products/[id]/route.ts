@@ -195,7 +195,7 @@ export async function PUT(
     const retainedUrls = new Set(product.images.map((image) => image.url))
     await deleteManagedMedia(existingImages.map((image) => image.url).filter((url) => !retainedUrls.has(url)))
 
-    await invalidateCacheByPrefix(['products'], ['products']);
+    await invalidateCacheByPrefix(['product'], ['products']);
     return NextResponse.json({ success: true, data: product })
   } catch (error) {
     console.error('Update product error:', error)
@@ -233,7 +233,7 @@ export async function DELETE(
       ...(product?.videos.flatMap((video) => [video.url, video.thumbnail]) ?? []),
     ])
 
-    await invalidateCacheByPrefix(['products'], ['products']);
+    await invalidateCacheByPrefix(['product'], ['products']);
     return NextResponse.json({ success: true, data: null })
   } catch (error) {
     console.error('Delete product error:', error)

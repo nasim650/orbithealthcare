@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { getUserRoleFromRequest, getUserIdFromRequest, isAdmin } from '@/lib/utils'
 import { createAuditLog } from '@/lib/audit'
+import { invalidateCacheByPrefix } from '@/lib/cache'
 
 // Order tracking timeline steps
 const TRACKING_STEPS = [
@@ -408,6 +409,8 @@ export async function PUT(
           },
         })
       }
+      // Restock changed product rows — bust cached product reads.
+      await invalidateCacheByPrefix(['product'], ['products'])
     }
 
     // Audit log

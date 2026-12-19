@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { getUserIdFromRequest, getUserRoleFromRequest, isAdmin } from '@/lib/utils'
+import { invalidateCacheByPrefix } from '@/lib/cache'
 
 // Order tracking timeline steps
 const TRACKING_STEPS = [
@@ -183,6 +184,10 @@ export async function POST(
       }
       throw e
     }
+
+    // Stock and coupon counts changed — bust cached product reads so the
+    // restored stock is visible immediately (product:<id> keys hold stock).
+    await invalidateCacheByPrefix(['product'], ['products'])
 
     const updatedOrder = await db.order.findUnique({
       where: { id },

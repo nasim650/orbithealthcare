@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { getUserRoleFromRequest, getUserIdFromRequest, getUserFromRequest, isAdmin, getPaginationParams, paginatedResponse, generateOrderNumber } from '@/lib/utils'
 import { validateCheckout, validationError } from '@/lib/validation'
+import { invalidateCacheByPrefix } from '@/lib/cache'
 import { appendPaymentLog } from '@/lib/sslcommerz'
 
 export async function GET(request: NextRequest) {
@@ -444,6 +445,9 @@ export async function POST(request: NextRequest) {
     })
 
 
+
+    // Stock changed inside the transaction — bust cached product reads.
+    await invalidateCacheByPrefix(['product'], ['products'])
 
     return NextResponse.json({ success: true, data: order }, { status: 201 })
   } catch (error) {
