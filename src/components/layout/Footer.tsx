@@ -429,7 +429,10 @@ export default function Footer() {
         <div className="w-full max-w-[1600px] mx-auto px-4 py-5">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
             {/* Copyright */}
-            <p className="text-white/40 text-xs">
+            {/* suppressHydrationWarning: currentYear is computed at render
+                time on both server and client — identical unless hydration
+                crosses New Year's midnight. */}
+            <p className="text-white/40 text-xs" suppressHydrationWarning>
               &copy; {currentYear} {siteName}. All rights reserved.
             </p>
 
