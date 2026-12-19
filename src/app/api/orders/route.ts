@@ -105,6 +105,17 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // Guest checkout must always carry recipient details. Validation only
+    // requires them when addressId is absent, but guests have no addresses —
+    // passing an arbitrary addressId used to create orders with a null
+    // recipient while still decrementing stock.
+    if (!userId && (!guestName || !guestPhone || !guestAddress)) {
+      return NextResponse.json(
+        { success: false, error: 'Guest checkout requires delivery name, phone, and address' },
+        { status: 400 }
+      )
+    }
+
     // Get address if addressId provided
     let shippingAddress: Record<string, unknown> | null = null
     if (addressId && userId) {

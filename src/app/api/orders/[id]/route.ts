@@ -255,7 +255,8 @@ export async function PUT(
         return NextResponse.json({ success: false, error: 'Invalid order status' }, { status: 400 })
       }
       const currentStatus = currentOrder.orderStatus as OrderStatus
-      if (nextStatus !== currentStatus && !ALLOWED_ORDER_TRANSITIONS[currentStatus].includes(nextStatus)) {
+      const allowedFromCurrent = ALLOWED_ORDER_TRANSITIONS[currentStatus] ?? []
+      if (nextStatus !== currentStatus && !allowedFromCurrent.includes(nextStatus)) {
         return NextResponse.json(
           { success: false, error: `Cannot change an order from '${currentStatus}' to '${nextStatus}'` },
           { status: 400 }
@@ -265,7 +266,16 @@ export async function PUT(
 
     const data: Record<string, unknown> = {}
     if (orderStatus !== undefined) data.orderStatus = orderStatus
-    if (paymentStatus !== undefined) data.paymentStatus = paymentStatus
+    if (paymentStatus !== undefined) {
+      const allowedPaymentStatuses = ['pending', 'paid', 'failed', 'cancelled', 'refunded']
+      if (!allowedPaymentStatuses.includes(paymentStatus)) {
+        return NextResponse.json(
+          { success: false, error: `Invalid payment status. Allowed: ${allowedPaymentStatuses.join(', ')}` },
+          { status: 400 }
+        )
+      }
+      data.paymentStatus = paymentStatus
+    }
     if (orderNote !== undefined) data.orderNote = orderNote
 
     const order = await db.order.update({
