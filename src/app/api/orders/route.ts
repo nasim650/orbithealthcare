@@ -59,8 +59,12 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  let clientRequestId: string | null = null
   try {
     const body = await request.json()
+    if (typeof body.clientRequestId === 'string' && body.clientRequestId.length > 0 && body.clientRequestId.length <= 64) {
+      clientRequestId = body.clientRequestId
+    }
     const validated = validateCheckout(body)
     if (!validated.ok) {
       return NextResponse.json(
@@ -89,6 +93,15 @@ export async function POST(request: NextRequest) {
           { success: false, error: 'Unauthorized: you can only create orders for yourself' },
           { status: 403 }
         )
+      }
+    }
+
+    // Idempotency: a retried/double-clicked submission carrying the same
+    // clientRequestId returns the order created by the first attempt.
+    if (clientRequestId) {
+      const existingOrder = await db.order.findUnique({ where: { clientRequestId } })
+      if (existingOrder) {
+        return NextResponse.json({ success: true, data: existingOrder, deduplicated: true })
       }
     }
 
@@ -314,6 +327,7 @@ export async function POST(request: NextRequest) {
         data: {
           orderNumber,
           invoiceNumber,
+          clientRequestId,
           userId: userId || null,
           guestName: guestName || (shippingAddress?.name as string) || null,
           guestPhone: guestPhone || (shippingAddress?.phone as string) || null,
@@ -420,6 +434,20 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: true, data: order }, { status: 201 })
   } catch (error) {
+    // Concurrent double-submit with the same idempotency key: the unique
+    // constraint rejected the second insert — return the first order.
+    if (
+      clientRequestId &&
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      (error as { code?: string }).code === 'P2002'
+    ) {
+      const existingOrder = await db.order.findUnique({ where: { clientRequestId } })
+      if (existingOrder) {
+        return NextResponse.json({ success: true, data: existingOrder, deduplicated: true })
+      }
+    }
     console.error('Create order error:', error)
     return NextResponse.json(
       { success: false, error: 'Internal server error' },

@@ -294,6 +294,7 @@ model Address {
 model Order {
   id              String      @id @default(cuid())
   orderNumber     String      @unique
+  clientRequestId String?     @unique // idempotency key: retries of the same checkout submission return the same order
   userId          String?
   guestName       String?
   guestPhone      String?

@@ -60,6 +60,15 @@ export default function CheckoutPage() {
   const [couponCode, setCouponCode] = useState('')
   const [discount, setDiscount] = useState(0)
   const [placing, setPlacing] = useState(false)
+  // Idempotency key for this checkout attempt: a double-click or a retry
+  // after a transient failure resubmits the SAME key, so the server
+  // returns the already-created order instead of creating a duplicate.
+  // A remount (next checkout) generates a fresh key.
+  const [idemKey] = useState(() =>
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `ck-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`
+  )
   const [currentStep, setCurrentStep] = useState(1)
   const [maxReachedStep, setMaxReachedStep] = useState(1)
   const [couponApplied, setCouponApplied] = useState(false)
@@ -338,6 +347,7 @@ export default function CheckoutPage() {
         discountAmount: discount,
         deliveryCharge: shipping,
         totalAmount: total,
+        clientRequestId: idemKey,
         items: cartItems.map((item) => ({
           productId: item.productId,
           productName: item.productName,
