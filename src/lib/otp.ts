@@ -92,6 +92,17 @@ export async function issueOtp(phone: string, purpose: OtpPurpose): Promise<{ ex
   ensureOtpDeliveryConfigured()
 
   const now = new Date()
+
+  // Opportunistically purge long-expired challenges (no cron required).
+  // Best-effort: never blocks issuing a new code.
+  try {
+    await db.otpChallenge.deleteMany({
+      where: { expiresAt: { lt: new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000) } },
+    })
+  } catch {
+    // ignore — cleanup is best-effort
+  }
+
   const latest = await db.otpChallenge.findFirst({
     where: { identifier: phone, purpose, consumedAt: null },
     orderBy: { createdAt: 'desc' },
