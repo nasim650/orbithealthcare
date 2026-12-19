@@ -78,7 +78,7 @@ function SectionHeader({
 }) {
   return (
     <div className="flex items-center justify-between mb-4">
-      <h2 className="text-base font-bold text-slate-900 tracking-tight">
+      <h2 className="text-lg md:text-xl font-bold text-foreground tracking-tight">
         {title}
       </h2>
       {onViewAll && (
@@ -355,7 +355,7 @@ function HeroBannerCarousel({ banners, navigate }: {
               style={{ backgroundColor: banners[currentBanner].bgColor || '#1B4332' }}
             >
               <div className="text-center text-white px-6">
-                <h1 className="text-2xl sm:text-3xl md:text-5xl font-bold mb-3">
+                <h1 className="text-lg sm:text-3xl md:text-5xl font-bold mb-3">
                   {banners[currentBanner].title}
                 </h1>
                 {banners[currentBanner].subtitle && (
@@ -366,7 +366,7 @@ function HeroBannerCarousel({ banners, navigate }: {
                 {banners[currentBanner].ctaText && (
                   <Button
                     size="lg"
-                    className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-semibold mt-2 rounded-full"
+                    className="bg-amber-500 hover:bg-amber-600 text-white font-semibold mt-2 rounded-full"
                     onClick={() => {
                       const banner = banners[currentBanner]
                       if (banner.ctaLink) {
@@ -456,7 +456,7 @@ function CategorySection({ categories, navigate }: {
   const displayCategories = categories.slice(0, 10)
 
   return (
-    <section className="py-4 md:py-6 bg-[#FAF8F5] dark:bg-stone-950/30">
+    <section className="py-6 md:py-8 bg-stone-50 dark:bg-stone-950/30">
       <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Compact Header: Left "Categories", Right "View All →" */}
         <div className="flex items-center justify-between mb-3 md:mb-4">
@@ -465,7 +465,7 @@ function CategorySection({ categories, navigate }: {
           </h2>
           <button
             onClick={() => navigate('products')}
-            className="text-xs md:text-sm font-bold text-amber-600 hover:text-amber-700 flex items-center gap-1 transition-colors"
+            className="text-xs font-semibold text-amber-600 hover:text-amber-700 flex items-center gap-1 transition-colors"
           >
             View All <ArrowRight className="h-3.5 w-3.5" />
           </button>
@@ -479,7 +479,7 @@ function CategorySection({ categories, navigate }: {
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: idx * 0.03, duration: 0.3 }}
-              className="group bg-white dark:bg-card border border-stone-200/70 dark:border-border/60 rounded-2xl p-2 sm:p-2.5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col items-center cursor-pointer w-[76px] min-w-[76px] md:w-full shrink-0 snap-center"
+              className="group bg-white dark:bg-card border border-stone-200/70 dark:border-border/60 rounded-2xl p-2 sm:p-2.5 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-200 flex flex-col items-center cursor-pointer w-[76px] min-w-[76px] md:w-full shrink-0 snap-center"
               onClick={() => navigate('products', { category: cat.slug })}
             >
               {/* Normalized Fixed Image Canvas */}
@@ -516,7 +516,7 @@ function CategorySection({ categories, navigate }: {
               </div>
 
               {/* 1-Line Clean Category Title */}
-              <h3 className="font-bold text-xs text-center line-clamp-1 text-foreground group-hover:text-amber-600 transition-colors w-full">
+              <h3 className="font-bold text-xs text-center line-clamp-2 text-foreground group-hover:text-amber-600 transition-colors w-full">
                 {cat.name}
               </h3>
             </motion.button>
@@ -612,7 +612,7 @@ function DealOfTheDaySection({ product, navigate }: {
     <section className="py-8 md:py-10 bg-white">
       <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
         <AnimatedSection>
-          <div className="relative rounded-3xl overflow-hidden border-2 border-amber-200 bg-gradient-to-br from-amber-50 via-orange-50 to-amber-50 shadow-sm">
+          <div className="relative rounded-3xl overflow-hidden border border-amber-200 bg-gradient-to-br from-amber-50 via-orange-50 to-amber-50 shadow-sm">
             {/* Decorative dotted pattern background */}
             <div
               className="absolute inset-0 opacity-30 pointer-events-none"
@@ -684,7 +684,7 @@ function DealOfTheDaySection({ product, navigate }: {
 
                 {/* Product name + short description */}
                 <div>
-                  <h2 className="text-2xl md:text-3xl font-extrabold text-foreground leading-tight">
+                  <h2 className="text-2xl md:text-3xl font-bold text-foreground leading-tight">
                     {product.name}
                   </h2>
                   <p className="text-sm text-muted-foreground mt-1 line-clamp-1">
@@ -822,10 +822,10 @@ function FlashSaleSection({ products, navigate, siteConfig }: {
   const flashSaleSubtitle = flashConfig.subtitle
 
   return (
-    <section className="py-4 bg-emerald-900 text-white relative overflow-hidden">
+    <section className="py-6 bg-emerald-900 text-white relative overflow-hidden">
       <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Compact single-row header */}
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <Flame className="h-4 w-4 text-amber-400" />
             <h2 className="text-sm font-bold text-white">{flashSaleTitle}</h2>
@@ -923,7 +923,7 @@ function BestSellersSection({ products, navigate }: {
                       ৳{effectivePrice.toLocaleString()}
                     </span>
                     {hasDiscount && (
-                      <span className="text-sm text-muted-foreground line-through decoration-red-400">
+                      <span className="text-sm text-muted-foreground line-through decoration-muted-foreground">
                         ৳{p.price.toLocaleString()}
                       </span>
                     )}
@@ -1173,7 +1173,7 @@ function SeasonalCollectionSection({ navigate }: { navigate: (page: PageName, pa
           <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 mb-2 font-semibold">
             বাংলাদেশি বিশেষ কালেকশন
           </Badge>
-          <h2 className="text-2xl md:text-3xl font-extrabold text-foreground">
+          <h2 className="text-2xl md:text-3xl font-bold text-foreground">
             Seasonal & Signature Collections
           </h2>
           <p className="text-sm text-muted-foreground mt-1">
@@ -1185,7 +1185,7 @@ function SeasonalCollectionSection({ navigate }: { navigate: (page: PageName, pa
           {collections.map((item) => (
             <motion.div
               key={item.title}
-              whileHover={{ y: -4 }}
+              whileHover={{ y: -3 }}
               className={`p-6 rounded-2xl bg-gradient-to-br ${item.bg} border shadow-sm hover:shadow-md transition-all flex flex-col justify-between cursor-pointer`}
               onClick={() => navigate('products', { category: item.link })}
             >
@@ -1196,7 +1196,7 @@ function SeasonalCollectionSection({ navigate }: { navigate: (page: PageName, pa
                     {item.tag}
                   </Badge>
                 </div>
-                <h3 className="font-bold text-lg text-foreground line-clamp-1">{item.title}</h3>
+                <h3 className="font-bold text-lg text-foreground line-clamp-2 leading-snug">{item.title}</h3>
                 <p className="text-xs text-muted-foreground mt-0.5 font-medium">{item.subtitle}</p>
               </div>
               <div className="mt-6 flex items-center gap-1 text-xs font-bold text-emerald-800">
@@ -1243,7 +1243,7 @@ function CustomerReviewsSection() {
           <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 mb-2 font-semibold">
             গ্রাহকদের সন্তুষ্টি
           </Badge>
-          <h2 className="text-2xl md:text-3xl font-extrabold text-foreground">
+          <h2 className="text-2xl md:text-3xl font-bold text-foreground">
             What Our Customers Say
           </h2>
           <p className="text-sm text-muted-foreground mt-1">
@@ -1310,7 +1310,7 @@ function FAQSection() {
           <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 mb-2 font-semibold">
             সাধারণ প্রশ্ন উত্তর
           </Badge>
-          <h2 className="text-2xl md:text-3xl font-extrabold text-foreground">
+          <h2 className="text-2xl md:text-3xl font-bold text-foreground">
             Frequently Asked Questions
           </h2>
           <p className="text-sm text-muted-foreground mt-1">Everything you need to know about shopping with us</p>
