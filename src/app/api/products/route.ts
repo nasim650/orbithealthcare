@@ -14,7 +14,9 @@ async function fetchProductsData(url: URL, request: NextRequest) {
   const minPrice = url.searchParams.get('minPrice')
   const maxPrice = url.searchParams.get('maxPrice')
   const sortRaw = url.searchParams.get('sort') || 'createdAt'
-  const orderRaw = url.searchParams.get('order') || 'desc'
+  // Whitelist the sort direction — anything except 'asc' becomes 'desc'
+  // (Prisma rejects arbitrary strings with a 500).
+  const orderRaw = url.searchParams.get('order') === 'asc' ? 'asc' : 'desc'
   
   let prismaOrderBy: Record<string, string> = { createdAt: 'desc' }
   if (sortRaw === 'price_asc') prismaOrderBy = { price: 'asc' }
@@ -108,12 +110,15 @@ async function fetchProductsData(url: URL, request: NextRequest) {
     where.origin = { contains: originList[0] }
   }
 
-  if (minPrice !== null && maxPrice !== null) {
-    where.price = { gte: parseFloat(minPrice), lte: parseFloat(maxPrice) }
-  } else if (minPrice !== null) {
-    where.price = { gte: parseFloat(minPrice) }
-  } else if (maxPrice !== null) {
-    where.price = { lte: parseFloat(maxPrice) }
+  // Ignore non-numeric price filters instead of passing NaN into Prisma (500).
+  const minPriceNum = minPrice !== null ? Number.parseFloat(minPrice) : NaN
+  const maxPriceNum = maxPrice !== null ? Number.parseFloat(maxPrice) : NaN
+  if (Number.isFinite(minPriceNum) && Number.isFinite(maxPriceNum)) {
+    where.price = { gte: minPriceNum, lte: maxPriceNum }
+  } else if (Number.isFinite(minPriceNum)) {
+    where.price = { gte: minPriceNum }
+  } else if (Number.isFinite(maxPriceNum)) {
+    where.price = { lte: maxPriceNum }
   }
   
   if (minDiscount !== null) {
