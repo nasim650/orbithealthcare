@@ -200,16 +200,13 @@ export default function CartPage() {
               0
             </div>
           </div>
-          <h2 className="text-2xl font-bold mb-2">Your Cart is Empty</h2>
+          <h2 className="text-2xl font-bold mb-2">Your cart is empty</h2>
           <p className="text-muted-foreground mb-8 text-center max-w-sm">
             Looks like you haven&apos;t added anything yet. Start exploring our authentic Bangladeshi food products!
           </p>
           <div className="flex flex-col sm:flex-row gap-3">
             <Button onClick={() => navigate('products')} size="lg" className="h-12 px-8 rounded-xl">
               <ShoppingBag className="h-5 w-5 mr-2" /> Start Shopping
-            </Button>
-            <Button variant="outline" onClick={() => navigate('products')} size="lg" className="h-12 px-8 rounded-xl">
-              <Tag className="h-5 w-5 mr-2" /> Check Offers
             </Button>
           </div>
         </div>
@@ -234,7 +231,7 @@ export default function CartPage() {
                     </div>
                     <p className="text-xs font-medium line-clamp-2">{product.name}</p>
                     <p className="text-xs text-primary font-semibold mt-0.5">
-                      ৳{(product.discountPrice ?? product.price).toLocaleString()}
+                      {formatPrice(product.discountPrice ?? product.price)}
                     </p>
                   </div>
                 ))}

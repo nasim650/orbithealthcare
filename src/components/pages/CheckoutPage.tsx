@@ -431,7 +431,7 @@ export default function CheckoutPage() {
             <div className="h-24 w-24 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-6">
               <ShoppingBag className="h-12 w-12 text-primary" />
             </div>
-            <h2 className="text-2xl font-bold mb-2">Your shopping cart is empty</h2>
+            <h2 className="text-2xl font-bold mb-2">Your cart is empty</h2>
             <p className="text-muted-foreground mb-6 text-sm">Explore our premium organic products and add items to your cart before proceeding to checkout.</p>
             <Button onClick={() => navigate('products')} className="rounded-xl px-8 h-12 shadow-sm font-semibold">
               Browse Products
@@ -516,7 +516,7 @@ export default function CheckoutPage() {
       )}
       <Separator />
       <div className="flex justify-between items-center pt-1">
-        <span className="font-semibold text-base">Grand Total</span>
+        <span className="font-semibold text-base">Total</span>
         <motion.span
           key={total}
           initial={{ scale: 1.05 }}

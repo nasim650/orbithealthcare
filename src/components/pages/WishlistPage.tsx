@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import {
   Heart, ShoppingCart, Trash2, Share2, ArrowUpDown,
   ShoppingBag, Sparkles, X, Package, Check, Copy, Facebook, MessageCircle, MoveRight, ArrowRight,
-  Link2, Gift, Tag
+  Link2, Tag
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -537,7 +537,7 @@ export default function WishlistPage() {
             <Sparkles className="h-4 w-4 text-primary absolute bottom-2 -left-3 animate-pulse" style={{ animationDelay: '0.5s' }} />
             <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-8 h-1 rounded-full bg-red-200" />
           </div>
-          <h2 className="text-2xl font-bold mb-2">Your Wishlist is Empty</h2>
+          <h2 className="text-2xl font-bold mb-2">Your wishlist is empty</h2>
           <p className="text-muted-foreground mb-6 leading-relaxed">
             Start saving your favorite products here! Click the{' '}
             <Heart className="h-4 w-4 inline text-red-400" /> icon on any product to add it to your wishlist.
@@ -546,10 +546,6 @@ export default function WishlistPage() {
             <Button onClick={() => navigate('products')} className="rounded-xl px-6 shadow-md">
               <ShoppingBag className="h-4 w-4 mr-2" />
               Start Exploring
-            </Button>
-            <Button variant="outline" onClick={() => navigate('products')} className="rounded-xl px-6">
-              <Gift className="h-4 w-4 mr-2" />
-              Check Offers
             </Button>
           </div>
         </motion.div>

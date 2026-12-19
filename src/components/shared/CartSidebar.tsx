@@ -176,7 +176,7 @@ export default function CartSidebar() {
       }
 
       setAppliedCoupon(data.data)
-      toast.success(`Coupon applied! You save ৳${data.data.discount.toLocaleString()}`)
+      toast.success(`Coupon applied! You save ${formatPrice(data.data.discount)}`)
     } catch {
       setCouponError('Failed to validate coupon')
       setAppliedCoupon(null)
@@ -552,7 +552,7 @@ export default function CartSidebar() {
                           <div className="flex items-center gap-2">
                             <Badge className="bg-emerald-600 text-white text-xs">{appliedCoupon.code}</Badge>
                             <span className="text-xs text-emerald-700 font-medium">
-                              -৳{appliedCoupon.discount.toLocaleString()}
+                              -{formatPrice(appliedCoupon.discount)}
                               {appliedCoupon.type === 'percentage' && ` (${appliedCoupon.value}%)`}
                             </span>
                           </div>
@@ -673,7 +673,7 @@ export default function CartSidebar() {
                 </div>
                 <Separator />
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold">Estimated Total</span>
+                  <span className="font-semibold">Total</span>
                   <motion.span
                     key={estimatedTotal}
                     initial={totalAnimating ? { scale: 1.15, color: '#059669' } : { scale: 1 }}
