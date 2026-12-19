@@ -199,6 +199,7 @@ export async function POST(request: NextRequest) {
     // ─── Calculate discount server-side from coupon ──────────────────────
     let discountAmount = 0
     let validatedCouponCode: string | null = null
+    let validatedCouponUsageLimit: number | null = null
     if (couponCode) {
       const coupon = await db.coupon.findFirst({
         where: {
@@ -229,6 +230,7 @@ export async function POST(request: NextRequest) {
             discountAmount = coupon.value
           }
           validatedCouponCode = coupon.code
+          validatedCouponUsageLimit = coupon.usageLimit
 
         }
       } else {
@@ -289,12 +291,23 @@ export async function POST(request: NextRequest) {
         }
       }
 
-      // Increment coupon usage if applicable
+      // Claim coupon usage atomically: the where-clause enforces the usage
+      // limit so concurrent orders can never overshoot it (the earlier
+      // pre-check is advisory only — this is authoritative).
       if (validatedCouponCode) {
-        await tx.coupon.updateMany({
-          where: { code: validatedCouponCode, isActive: true },
+        const claimed = await tx.coupon.updateMany({
+          where: {
+            code: validatedCouponCode,
+            isActive: true,
+            ...(validatedCouponUsageLimit !== null
+              ? { usedCount: { lt: validatedCouponUsageLimit } }
+              : {}),
+          },
           data: { usedCount: { increment: 1 } },
         })
+        if (claimed.count === 0) {
+          throw new Error('Coupon usage limit has been reached')
+        }
       }
 
       const order = await tx.order.create({

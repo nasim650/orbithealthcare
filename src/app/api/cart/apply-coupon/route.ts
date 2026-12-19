@@ -122,11 +122,10 @@ export async function POST(request: NextRequest) {
 
     const total = Math.round((subtotal + shipping - discountAmount) * 100) / 100
 
-    // Increment coupon usage
-    await db.coupon.update({
-      where: { id: coupon.id },
-      data: { usedCount: { increment: 1 } },
-    })
+    // NOTE: coupon usage is intentionally NOT incremented here. Applying a
+    // coupon to a cart is a preview; usedCount is incremented atomically at
+    // order commit (and released on cancel) so abandoned carts can never
+    // consume a campaign's usage limit.
 
     return NextResponse.json({
       success: true,
