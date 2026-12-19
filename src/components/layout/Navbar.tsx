@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Search,
@@ -190,7 +191,6 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [compactMode, setCompactMode] = useState(false)
   const [menuItems, setMenuItems] = useState<MenuItemData[]>(defaultMenuItems)
-  const [categories, setCategories] = useState<CategoryData[]>([])
   const [announcementBanner, setAnnouncementBanner] =
     useState<AnnouncementBanner | null>(null)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -292,22 +292,16 @@ export default function Navbar() {
     if (!siteConfig) loadSiteConfig()
   }, [siteConfig, loadSiteConfig])
 
-  // ── Load categories ──
-  useEffect(() => {
-    async function fetchCategories() {
-      try {
-        const res = await fetch('/api/categories?isActive=true&showInMenu=true&limit=20')
-        if (res.ok) {
-          const json = await res.json()
-          const cats = extractItems<CategoryData>(json)
-          setCategories(cats)
-        }
-      } catch {
-        // Use defaults
-      }
-    }
-    fetchCategories()
-  }, [])
+  // ── Load categories (TanStack Query: cached, deduped across mounts) ──
+  const { data: categories = [] } = useQuery({
+    queryKey: ['categories', 'menu'],
+    queryFn: async () => {
+      const res = await fetch('/api/categories?isActive=true&showInMenu=true&limit=20')
+      if (!res.ok) throw new Error('Failed to load categories')
+      return extractItems<CategoryData>(await res.json())
+    },
+    staleTime: 5 * 60 * 1000,
+  })
 
   // ── Load announcement banners ──
   useEffect(() => {
