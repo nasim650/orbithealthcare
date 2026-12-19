@@ -215,7 +215,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             <motion.button
               whileTap={{ scale: 0.9 }}
               onClick={handleQuickView}
-              className="h-6 w-6 rounded-full bg-white/90 flex items-center justify-center shadow-sm text-slate-500 hover:text-emerald-700 md:opacity-0 md:group-hover/card:opacity-100 transition-all duration-200"
+              className="h-6 w-6 rounded-full bg-white/90 flex items-center justify-center shadow-sm text-slate-500 hover:text-amber-600 md:opacity-0 md:group-hover/card:opacity-100 transition-all duration-200"
             >
               <Eye className="h-3 w-3" />
             </motion.button>
@@ -243,7 +243,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           {/* Product Title with Marquee Animation */}
           <div 
             ref={titleContainerRef}
-            className="relative h-4 flex items-center w-full overflow-hidden shrink-0 group/title text-slate-800 font-bold text-xs md:text-sm transition-colors group-hover/card:text-emerald-700"
+            className="relative h-4 flex items-center w-full overflow-hidden shrink-0 group/title text-slate-800 font-bold text-xs md:text-sm transition-colors group-hover/card:text-amber-600"
           >
             <motion.span
               ref={titleTextRef}
@@ -309,7 +309,7 @@ export default function ProductCard({ product }: ProductCardProps) {
 
             {/* Buy Now - Desktop Only, Equal Flex */}
             <Button
-              className="hidden md:flex flex-1 min-w-0 h-7 px-2 text-[10px] md:text-xs font-bold rounded-md shadow-sm bg-emerald-600 hover:bg-emerald-700 text-white"
+              className="hidden md:flex flex-1 min-w-0 h-7 px-2 text-[10px] md:text-xs font-bold rounded-md shadow-sm bg-amber-500 hover:bg-amber-600 text-white"
               disabled={outOfStock || loading}
               onClick={(e) => {
                 e.stopPropagation()

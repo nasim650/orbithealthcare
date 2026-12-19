@@ -138,7 +138,7 @@ function AnnouncementBar({ siteConfig }: { siteConfig: import('@/lib/store').Sit
   const promoText = siteConfig?.homepagePromoText || '100% Authentic Bangladeshi Products'
 
   return (
-    <div className="relative bg-gradient-to-r from-emerald-700 via-teal-600 to-emerald-700 text-white overflow-hidden">
+    <div className="relative bg-gradient-to-r from-emerald-800 via-emerald-700 to-emerald-800 text-white overflow-hidden">
       {/* Decorative pattern overlay */}
       <div className="absolute inset-0 opacity-10">
         <div
@@ -695,7 +695,7 @@ function DealOfTheDaySection({ product, navigate }: {
 
                 {/* Price block */}
                 <div className="flex flex-wrap items-end gap-3">
-                  <span className="text-3xl md:text-4xl font-extrabold text-emerald-700">
+                  <span className="text-3xl md:text-4xl font-extrabold text-amber-600">
                     ৳{effectivePrice.toLocaleString()}
                   </span>
                   {hasDiscount && (
@@ -722,7 +722,7 @@ function DealOfTheDaySection({ product, navigate }: {
                     {countdownUnits.map((unit, idx) => (
                       <div key={unit.label} className="flex items-center gap-2">
                         <div className="flex flex-col items-center">
-                          <div className="bg-slate-900 text-white rounded-lg px-3 py-2 min-w-[56px] text-center text-2xl font-bold tabular-nums shadow-md">
+                          <div className="bg-amber-700 text-white rounded-lg px-3 py-2 min-w-[56px] text-center text-2xl font-bold tabular-nums shadow-md">
                             {unit.value}
                           </div>
                           <span className="text-[10px] text-muted-foreground mt-1 font-medium uppercase tracking-wide">
@@ -730,7 +730,7 @@ function DealOfTheDaySection({ product, navigate }: {
                           </span>
                         </div>
                         {idx < countdownUnits.length - 1 && (
-                          <span className="text-2xl font-bold text-slate-900 -mt-4">:</span>
+                          <span className="text-2xl font-bold text-amber-700 -mt-4">:</span>
                         )}
                       </div>
                     ))}
@@ -761,7 +761,7 @@ function DealOfTheDaySection({ product, navigate }: {
                     size="lg"
                     onClick={handleAddToCart}
                     disabled={adding || outOfStock}
-                    className="h-12 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold gap-2 sm:flex-1 shadow-md disabled:opacity-60"
+                    className="h-12 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold gap-2 sm:flex-1 shadow-md disabled:opacity-60"
                   >
                     {adding ? (
                       <>
@@ -895,7 +895,7 @@ function BestSellersSection({ products, navigate }: {
               >
                 {/* Top-Right Badge: Best Selling */}
                 <div className="absolute top-3 right-3 z-10">
-                  <span className="inline-flex items-center gap-1 bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow-sm">
+                  <span className="inline-flex items-center gap-1 bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow-sm">
                     Best Selling
                   </span>
                 </div>
@@ -929,7 +929,7 @@ function BestSellersSection({ products, navigate }: {
                     )}
                   </div>
                   {hasDiscount && (
-                    <span className="inline-block px-2.5 py-0.5 rounded-md bg-emerald-500 text-white text-[10px] font-bold">
+                    <span className="inline-block px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-100 text-[10px] font-bold">
                       Save ৳{savingsAmount.toLocaleString()}
                     </span>
                   )}
@@ -960,7 +960,7 @@ function BestSellersSection({ products, navigate }: {
                       }}
                     >
                       <ShoppingCart className="size-3.5 text-amber-500" />
-                      Add To Cart
+                      Add to Cart
                     </Button>
                     <Button
                       size="sm"
@@ -986,7 +986,7 @@ function BestSellersSection({ products, navigate }: {
                       }}
                     >
                       <ShoppingCart className="size-3.5" />
-                      Buy now
+                      Buy Now
                     </Button>
                   </div>
                 </div>
@@ -1096,7 +1096,7 @@ function TrustSection() {
               <div className="h-[2px] w-8 bg-emerald-600/30" />
             </div>
             <h2 className="text-2xl md:text-3xl font-bold">Why Choose Khati Khadyo?</h2>
-            <p className="text-sm text-emerald-700/60 font-medium mt-1">কেন খাঁটি খাদ্য বেছে নেবেন?</p>
+            <p className="text-sm text-muted-foreground font-medium mt-1">কেন খাঁটি খাদ্য বেছে নেবেন?</p>
           </div>
         </AnimatedSection>
 
@@ -1170,7 +1170,7 @@ function SeasonalCollectionSection({ navigate }: { navigate: (page: PageName, pa
     <AnimatedSection className="py-8 bg-white border-t border-stone-100">
       <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-10">
-          <Badge className="bg-amber-100 text-amber-800 border-amber-200 mb-2 font-semibold">
+          <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 mb-2 font-semibold">
             বাংলাদেশি বিশেষ কালেকশন
           </Badge>
           <h2 className="text-2xl md:text-3xl font-extrabold text-foreground">
