@@ -318,7 +318,7 @@ export default function CartPage() {
 
       {/* Coupon section — inline */}
       <div className="space-y-2">
-        <Label className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
+        <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
           <Gift className="h-3.5 w-3.5 text-amber-500" />
           Coupon Code
         </Label>
@@ -347,7 +347,7 @@ export default function CartPage() {
               value={couponCode}
               onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
               onKeyDown={(e) => e.key === 'Enter' && handleApplyCoupon()}
-              className="h-10"
+              className="h-10 rounded-xl"
             />
             <Button
               variant="outline"

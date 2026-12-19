@@ -473,7 +473,7 @@ export default function LoginPage() {
                     <motion.p
                       initial={{ opacity: 0, y: -5 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="text-xs text-amber-600 flex items-center gap-1"
+                      className="text-xs text-red-500 flex items-center gap-1"
                     >
                       <AlertCircle className="h-3 w-3" /> Password must be at least 6 characters
                     </motion.p>

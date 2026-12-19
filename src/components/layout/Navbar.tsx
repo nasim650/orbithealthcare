@@ -812,7 +812,7 @@ export default function Navbar() {
                 onFocus={() => {
                   setShowSearchDropdown(true)
                 }}
-                className={`rounded-none border-x-0 text-sm flex-1 focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-emerald-400 transition-colors ${
+                className={`rounded-none border-x-0 text-sm flex-1 focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-inset focus-visible:border-emerald-400 transition-colors ${
                   compactMode ? 'h-9' : 'h-11'
                 }`}
               />

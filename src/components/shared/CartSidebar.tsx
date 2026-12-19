@@ -573,13 +573,13 @@ export default function CartSidebar() {
                               setCouponError('')
                             }}
                             onKeyDown={(e) => e.key === 'Enter' && handleApplyCoupon()}
-                            className="h-9 text-sm flex-1"
+                            className="h-10 text-sm flex-1 rounded-xl"
                             autoFocus
                           />
                           <Button
                             variant="outline"
                             size="sm"
-                            className="h-9 px-3 shrink-0"
+                            className="h-10 px-3 shrink-0 rounded-xl"
                             onClick={handleApplyCoupon}
                             disabled={couponLoading || !couponCode.trim()}
                           >

@@ -73,7 +73,7 @@ function SearchableSelect({
       <div
         onClick={() => setOpen(!open)}
         className={`flex items-center justify-between h-10 px-3 border rounded-xl bg-background text-sm cursor-pointer transition-colors ${
-          error ? 'border-red-500' : 'hover:border-primary/40'
+          error ? 'border-red-500 ring-2 ring-red-100' : 'hover:border-primary/40'
         }`}
       >
         <span className={value ? 'text-foreground font-medium truncate' : 'text-muted-foreground'}>
@@ -117,7 +117,7 @@ function SearchableSelect({
           </div>
         </div>
       )}
-      {error && <p className="text-[11px] text-red-500 mt-1">{error}</p>}
+      {error && <p className="text-xs text-red-500 mt-1">{error}</p>}
     </div>
   )
 }
@@ -272,10 +272,10 @@ export default function SmartAddressForm({
               placeholder="Enter your full name"
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              className={`pl-9 h-10 text-sm rounded-xl ${errors.name ? 'border-red-500' : ''}`}
+              className={`pl-9 h-10 text-sm rounded-xl ${errors.name ? 'border-red-500 ring-2 ring-red-100' : ''}`}
             />
           </div>
-          {errors.name && <p className="text-[11px] text-red-500 mt-1">{errors.name}</p>}
+          {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name}</p>}
         </div>
 
         <div>
@@ -286,10 +286,10 @@ export default function SmartAddressForm({
               placeholder="01XXXXXXXXX"
               value={formData.phone}
               onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-              className={`pl-9 h-10 text-sm rounded-xl ${errors.phone ? 'border-red-500' : ''}`}
+              className={`pl-9 h-10 text-sm rounded-xl ${errors.phone ? 'border-red-500 ring-2 ring-red-100' : ''}`}
             />
           </div>
-          {errors.phone && <p className="text-[11px] text-red-500 mt-1">{errors.phone}</p>}
+          {errors.phone && <p className="text-xs text-red-500 mt-1">{errors.phone}</p>}
         </div>
       </div>
 
@@ -306,7 +306,7 @@ export default function SmartAddressForm({
             />
           </div>
           <p className="text-[11px] text-muted-foreground mt-1">Used if we cannot reach your primary number.</p>
-          {errors.altPhone && <p className="text-[11px] text-red-500 mt-1">{errors.altPhone}</p>}
+          {errors.altPhone && <p className="text-xs text-red-500 mt-1">{errors.altPhone}</p>}
         </div>
 
         <div>
@@ -342,7 +342,7 @@ export default function SmartAddressForm({
               ))}
             </SelectContent>
           </Select>
-          {errors.division && <p className="text-[11px] text-red-500 mt-1">{errors.division}</p>}
+          {errors.division && <p className="text-xs text-red-500 mt-1">{errors.division}</p>}
         </div>
 
         {/* District Searchable Dropdown */}
@@ -362,9 +362,9 @@ export default function SmartAddressForm({
             placeholder="Enter your Upazila or Thana"
             value={formData.upazila}
             onChange={(e) => setFormData({ ...formData, upazila: e.target.value })}
-            className={`h-10 text-sm rounded-xl ${errors.upazila ? 'border-red-500' : ''}`}
+            className={`h-10 text-sm rounded-xl ${errors.upazila ? 'border-red-500 ring-2 ring-red-100' : ''}`}
           />
-          {errors.upazila && <p className="text-[11px] text-red-500 mt-1">{errors.upazila}</p>}
+          {errors.upazila && <p className="text-xs text-red-500 mt-1">{errors.upazila}</p>}
         </div>
 
         {/* Postal Code * (Restored) */}
@@ -374,9 +374,9 @@ export default function SmartAddressForm({
             placeholder="e.g. 1207"
             value={formData.postalCode || ''}
             onChange={(e) => setFormData({ ...formData, postalCode: e.target.value })}
-            className={`h-10 text-sm rounded-xl ${errors.postalCode ? 'border-red-500' : ''}`}
+            className={`h-10 text-sm rounded-xl ${errors.postalCode ? 'border-red-500 ring-2 ring-red-100' : ''}`}
           />
-          {errors.postalCode && <p className="text-[11px] text-red-500 mt-1">{errors.postalCode}</p>}
+          {errors.postalCode && <p className="text-xs text-red-500 mt-1">{errors.postalCode}</p>}
         </div>
       </div>
 
@@ -398,9 +398,9 @@ export default function SmartAddressForm({
           placeholder="House, Road, Village or Landmark"
           value={formData.addressDetail}
           onChange={(e) => setFormData({ ...formData, addressDetail: e.target.value })}
-          className={`min-h-[76px] text-sm rounded-xl resize-none ${errors.addressDetail ? 'border-red-500' : ''}`}
+          className={`min-h-[76px] text-sm rounded-xl resize-none ${errors.addressDetail ? 'border-red-500 ring-2 ring-red-100' : ''}`}
         />
-        {errors.addressDetail && <p className="text-[11px] text-red-500 mt-1">{errors.addressDetail}</p>}
+        {errors.addressDetail && <p className="text-xs text-red-500 mt-1">{errors.addressDetail}</p>}
         <p className="text-[11px] text-muted-foreground mt-1">
           Enter house, road and flat number for city delivery, or village, para and bari name for village delivery.
         </p>

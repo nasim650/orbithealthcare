@@ -540,7 +540,7 @@ export default function CheckoutPage() {
         className="flex items-center justify-between w-full text-left"
         onClick={() => setShowCouponInput(!showCouponInput)}
       >
-        <Label className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5 cursor-pointer">
+        <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1.5 cursor-pointer">
           <Tag className="h-3.5 w-3.5 text-primary" />
           Have a Coupon Code?
         </Label>
@@ -993,7 +993,7 @@ export default function CheckoutPage() {
                   <Card className="shadow-sm rounded-2xl border">
                     <CardContent className="pt-5 space-y-4">
                       <div>
-                        <Label className="text-xs font-semibold text-muted-foreground mb-1 block">
+                        <Label className="text-xs font-medium text-muted-foreground mb-1 block">
                           Delivery Note / Special Instructions (Optional)
                         </Label>
                         <Textarea
@@ -1013,13 +1013,28 @@ export default function CheckoutPage() {
                         />
                         <Label htmlFor="terms" className="text-xs text-muted-foreground cursor-pointer leading-relaxed">
                           I agree to the{' '}
-                          <span onClick={() => navigate('terms')} className="text-primary hover:underline font-medium">
-                            Terms & Conditions
-                          </span>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.preventDefault()
+                              navigate('terms')
+                            }}
+                            className="text-primary hover:underline font-medium"
+                          >
+                            Terms &amp; Conditions
+                          </button>
                           {' '}and{' '}
-                          <span onClick={() => navigate('delivery-policy')} className="text-primary hover:underline font-medium">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.preventDefault()
+                              navigate('delivery-policy')
+                            }}
+                            className="text-primary hover:underline font-medium"
+                          >
                             Delivery Policy
-                          </span>.
+                          </button>
+                          .
                         </Label>
                       </div>
                       {formErrors.terms && (
@@ -1140,7 +1155,7 @@ export default function CheckoutPage() {
 
                       {/* Item List Review */}
                       <div className="pt-2">
-                        <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+                        <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">
                           Order Items ({totalItems()})
                         </h4>
                         {renderSummaryItems(true)}

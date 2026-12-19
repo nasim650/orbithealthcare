@@ -394,8 +394,14 @@ export default function Footer() {
                 </li>
               </ul>
 
-              {/* Map placeholder */}
-              <div className="mt-4 rounded-xl overflow-hidden border border-white/10 bg-white/5 h-28 relative group cursor-pointer hover:border-amber-400/30 transition-colors">
+              {/* Map link — real anchor so it's keyboard-reachable */}
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`View "${address}" on Google Maps`}
+                className="mt-4 block rounded-xl overflow-hidden border border-white/10 bg-white/5 h-28 relative group hover:border-amber-400/30 transition-colors"
+              >
                 <div className="absolute inset-0 flex items-center justify-center flex-col gap-1.5">
                   <MapPin className="size-6 text-amber-400/60 group-hover:text-amber-400 transition-colors" />
                   <span className="text-white/40 text-[11px] group-hover:text-white/60 transition-colors">
@@ -411,7 +417,7 @@ export default function Footer() {
                   </defs>
                   <rect width="100%" height="100%" fill="url(#map-grid)" />
                 </svg>
-              </div>
+              </a>
             </div>
           </div>
         </div>
