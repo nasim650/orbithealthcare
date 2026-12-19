@@ -193,8 +193,10 @@ export async function POST(request: NextRequest) {
       shippingConfig[config.key] = config.value
     }
 
-    const freeShippingThreshold = Number(shippingConfig.free_shipping_threshold || shippingConfig.free_delivery_min) || 1500
-    const standardDeliveryCharge = Number(shippingConfig.standard_delivery_charge || shippingConfig.delivery_charge) || 60
+    // Canonical site-config keys (same ones the cart endpoints read) with
+    // defaults matching the seeded values: free delivery over ৳500, ৳60 charge.
+    const freeShippingThreshold = Number(shippingConfig.free_delivery_min) || 500
+    const standardDeliveryCharge = Number(shippingConfig.delivery_charge) || 60
     const expressDeliveryCharge = Number(shippingConfig.express_delivery_charge) || 120
 
     let deliveryCharge = standardDeliveryCharge

@@ -270,7 +270,7 @@ const defaultSiteConfig: SiteConfig = {
     facebook: 'https://facebook.com/khatikhadyo',
     instagram: 'https://instagram.com/khatikhadyo',
   },
-  freeShippingThreshold: 1500,
+  freeShippingThreshold: 500,
   shippingCharge: 60,
   taxRate: 0,
   enableCod: true,
@@ -283,8 +283,8 @@ const defaultSiteConfig: SiteConfig = {
   announcementEnabled: true,
   announcementText: 'Selected items at special prices',
   freeDeliveryEnabled: true,
-  freeDeliveryMinAmount: 1500,
-  freeDeliveryMessage: 'Free Delivery on Orders Above ৳1,500',
+  freeDeliveryMinAmount: 500,
+  freeDeliveryMessage: 'Free Delivery on Orders Above ৳500',
 
   homepagePromoText: '100% Authentic Bangladeshi Products',
 }

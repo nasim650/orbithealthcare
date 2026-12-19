@@ -113,10 +113,10 @@ export async function POST(request: NextRequest) {
     discountAmount = Math.min(discountAmount, subtotal)
     discountAmount = Math.round(discountAmount * 100) / 100
 
-    // Get shipping cost
-    const shippingConfig = await db.siteConfig.findUnique({ where: { key: 'freeShippingThreshold' } })
+    // Get shipping cost from the canonical site-config keys
+    const shippingConfig = await db.siteConfig.findUnique({ where: { key: 'free_delivery_min' } })
     const freeShippingThreshold = shippingConfig ? parseFloat(shippingConfig.value) : 500
-    const shippingConfigCost = await db.siteConfig.findUnique({ where: { key: 'shippingCharge' } })
+    const shippingConfigCost = await db.siteConfig.findUnique({ where: { key: 'delivery_charge' } })
     const shippingCharge = shippingConfigCost ? parseFloat(shippingConfigCost.value) : 60
     const shipping = subtotal >= freeShippingThreshold ? 0 : shippingCharge
 

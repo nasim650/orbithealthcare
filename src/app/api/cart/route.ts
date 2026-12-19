@@ -63,11 +63,13 @@ export async function GET(request: NextRequest) {
       subtotal += price * item.quantity
     }
 
-    // Get free shipping threshold from site config
-    const shippingConfig = await db.siteConfig.findUnique({ where: { key: 'freeShippingThreshold' } })
+    // Free-shipping threshold + delivery charge from the canonical
+    // site-config keys (the same ones orders POST reads), so admin edits
+    // propagate everywhere instead of being masked by hardcoded defaults.
+    const shippingConfig = await db.siteConfig.findUnique({ where: { key: 'free_delivery_min' } })
     const freeShippingThreshold = shippingConfig ? parseFloat(shippingConfig.value) : 500
 
-    const shippingConfigCost = await db.siteConfig.findUnique({ where: { key: 'shippingCharge' } })
+    const shippingConfigCost = await db.siteConfig.findUnique({ where: { key: 'delivery_charge' } })
     const shippingCharge = shippingConfigCost ? parseFloat(shippingConfigCost.value) : 60
 
     const shipping = subtotal >= freeShippingThreshold ? 0 : shippingCharge
