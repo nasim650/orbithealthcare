@@ -5,7 +5,9 @@ import { createAuditLog } from '@/lib/audit'
 import { getCachedData, invalidateCacheByPrefix } from '@/lib/cache'
 
 // Helper for GET logic so we can wrap it
-async function fetchProductsData(url: URL, request: NextRequest) {
+// NOTE: unstable_cache forbids reading request.headers inside the cached
+// function, so the caller's admin flag is passed in as an argument.
+async function fetchProductsData(url: URL, isAdminUser: boolean) {
   const { page, limit, skip } = getPaginationParams(url)
 
   const categoryId = url.searchParams.get('categoryId') || url.searchParams.get('category')
@@ -44,14 +46,10 @@ async function fetchProductsData(url: URL, request: NextRequest) {
 
   // Only admins may filter by an arbitrary status; everyone else is pinned
   // to active products so unpublished inventory never leaks publicly.
-  try {
-    const role = await getUserRoleFromRequest(request)
-    if (status && isAdmin(role)) {
-      where.status = status
-    } else {
-      where.status = 'active'
-    }
-  } catch {
+  // (Role must be read OUTSIDE unstable_cache — see fetchProductsData note.)
+  if (status && isAdminUser) {
+    where.status = status
+  } else {
     where.status = 'active'
   }
 
@@ -286,7 +284,7 @@ export async function GET(request: NextRequest) {
     // Call layered fetcher
     const responseData = await getCachedData(
       { key: cacheKey, tags: ['products'], revalidate: 600 },
-      async () => fetchProductsData(url, request)
+      async () => fetchProductsData(url, isAdminUser)
     )
 
     return NextResponse.json(responseData)
