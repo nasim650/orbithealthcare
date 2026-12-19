@@ -30,49 +30,7 @@ import { useAppStore, type PageName } from '@/lib/store'
 import { extractItems } from '@/lib/api'
 import ProductCard from '@/components/shared/ProductCard'
 import { toast } from 'sonner'
-
-// ── Types ──
-interface Banner {
-  id: string
-  title: string
-  subtitle?: string
-  desktopImage?: string
-  mobileImage?: string
-  ctaText?: string
-  ctaLink?: string
-  link?: string
-  bgColor?: string
-  location?: string
-}
-
-interface Category {
-  id: string
-  name: string
-  slug: string
-  image?: string
-  icon?: string
-  description?: string
-  showInHome?: boolean
-  bengaliName?: string
-}
-
-interface Product {
-  id: string
-  name: string
-  slug: string
-  price: number
-  discountPrice?: number | null
-  unit: string
-  stock: number
-  images?: Array<{ url: string; alt?: string }>
-  category?: { name: string; slug: string }
-  status?: string
-  isNewArrival?: boolean
-  isBestSeller?: boolean
-  isFeatured?: boolean
-
-  shortDescription?: string
-}
+import type { Banner, Category, Product, HomeInitialData } from '@/lib/home-data'
 
 // Bengali category names mapping
 const bengaliCategoryNames: Record<string, string> = {
@@ -1431,21 +1389,36 @@ function HomeLoadingSkeleton() {
 }
 
 // ── Main Component ──
-export default function HomePage() {
-  const [allFetchedProducts, setAllFetchedProducts] = useState<Product[]>([])
+export default function HomePage({ initialData }: { initialData?: HomeInitialData }) {
+  // Server-provided seed (RSC fetch) — when present, the initial client
+  // fetch waterfall is skipped entirely: sections render immediately from
+  // the same data that is already in the server-rendered HTML.
+  const seeded = Boolean(initialData)
+  const seedProducts = initialData?.products ?? []
+
+  const [allFetchedProducts, setAllFetchedProducts] = useState<Product[]>(seedProducts)
   const { navigate, setSearchQuery, siteConfig } = useAppStore()
   const recentlyViewed = useAppStore((s) => s.recentlyViewed || [])
-  const [heroBanners, setHeroBanners] = useState<Banner[]>([])
-  const [categories, setCategories] = useState<Category[]>([])
-  const [discountProducts, setDiscountProducts] = useState<Product[]>([])
+  const [heroBanners, setHeroBanners] = useState<Banner[]>(initialData?.banners ?? [])
+  const [categories, setCategories] = useState<Category[]>(initialData?.categories ?? [])
+  const [discountProducts, setDiscountProducts] = useState<Product[]>(() =>
+    seeded ? seedProducts.filter((p) => p.discountPrice != null && p.discountPrice < p.price) : []
+  )
   const [flashSaleProducts, setFlashSaleProducts] = useState<Product[]>([])
-  const [featuredProducts, setFeaturedProducts] = useState<Product[]>([])
-  const [bestSellers, setBestSellers] = useState<Product[]>([])
-  const [newArrivals, setNewArrivals] = useState<Product[]>([])
+  const [featuredProducts, setFeaturedProducts] = useState<Product[]>(() =>
+    seeded ? seedProducts.filter((p) => p.isFeatured || p.status === 'active').slice(0, 8) : []
+  )
+  const [bestSellers, setBestSellers] = useState<Product[]>(() =>
+    seeded ? seedProducts.filter((p) => p.isBestSeller).slice(0, 8) : []
+  )
+  const [newArrivals, setNewArrivals] = useState<Product[]>(() =>
+    seeded ? seedProducts.filter((p) => p.isNewArrival).slice(0, 8) : []
+  )
   const [recentProducts, setRecentProducts] = useState<Product[]>([])
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(!seeded)
 
   useEffect(() => {
+    if (seeded) return // server data already seeded every section
     async function loadAll() {
       try {
         const [bannersRes, catsRes, prodsRes] = await Promise.all([
@@ -1480,7 +1453,7 @@ export default function HomePage() {
       }
     }
     loadAll()
-  }, [])
+  }, [seeded])
 
   useEffect(() => {
     if (!recentlyViewed || recentlyViewed.length === 0) {
