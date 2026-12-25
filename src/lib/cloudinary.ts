@@ -58,7 +58,7 @@ export async function uploadImageToCloudinary(file: File, folder: string): Promi
   }
 
   const timestamp = Math.floor(Date.now() / 1000)
-  const safeFolder = `khati-khadyo/${folder.replace(/[^a-zA-Z0-9/_-]/g, '') || 'general'}`
+  const safeFolder = `orbit-healthcare/${folder.replace(/[^a-zA-Z0-9/_-]/g, '') || 'general'}`
   const params = { folder: safeFolder, timestamp }
   const signature = sign(params, config.apiSecret)
 

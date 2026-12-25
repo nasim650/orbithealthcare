@@ -117,7 +117,7 @@ model Product {
   description         String?
   price               Float
   discountPrice       Float?
-  unit                String    @default("kg")
+  unit                String    @default("unit")
   stock               Int       @default(0)
   origin              String?
   qualityNote         String?
@@ -259,7 +259,7 @@ model CartItem {
   sessionId String?
   productId String
   quantity  Int      @default(1)
-  unit      String   @default("kg")
+  unit      String   @default("unit")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

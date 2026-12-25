@@ -1,4 +1,4 @@
-# 🔒 Security Policy — Khati Khadyo
+# 🔒 Security Policy — Orbit Healthcare
 
 We prioritize data security and protection of customer information.
 
@@ -17,4 +17,4 @@ We prioritize data security and protection of customer information.
 
 ## 🚨 Reporting Vulnerabilities
 
-If you discover a security vulnerability, please send details to `security@khatikhadyo.com`.
+Report security issues privately to the Orbit Healthcare project maintainer.

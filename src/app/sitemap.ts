@@ -9,7 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = (
     process.env.NEXT_PUBLIC_APP_URL ||
     process.env.APP_URL ||
-    'https://khatikhadyo.com'
+    'http://localhost:3000'
   ).replace(/\/$/, '')
 
   return [

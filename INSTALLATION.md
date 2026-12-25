@@ -1,67 +1,17 @@
-# 📥 Installation & Setup Guide — Khati Khadyo
+# Orbit Healthcare installation
 
-Follow these steps to set up Khati Khadyo locally or on a staging server.
+Use a current Node.js release with TypeScript stripping support (22.18 or later) and npm. Install dependencies for the operating system that will run the project. Native packages for Next.js, Prisma, Tailwind and Sharp are platform specific.
 
----
-
-## 1. System Requirements
-
-- **Node.js**: `v20.x` or higher
-- **Package Manager**: `npm` (v10+) or `bun` (v1.1+)
-- **Operating System**: Linux, macOS, or Windows WSL2
-
----
-
-## 2. Step-by-Step Installation
-
-### Step 1: Clone Repository & Navigate to Workspace
-```bash
-cd 1
-```
-
-### Step 2: Install Node Dependencies
-```bash
-npm install
-```
-
-### Step 3: Configure Environment Variables
-Create a `.env` file in the root directory:
-```env
-DATABASE_URL="file:../db/custom.db"
-JWT_SECRET="khati-khadyo-secret-key-2026-bangladesh"
-NEXTAUTH_SECRET="khati-khadyo-nextauth-secret-2026"
-```
-
-### Step 4: Initialize Prisma Database
-Generate the Prisma Client types:
-```bash
-npx prisma generate
-```
-
-Push schema changes if initializing a new database:
-```bash
-npx prisma db push
-```
-
-### Step 5: Start Development Server
-```bash
+```sh
+npm ci
+npm run db:generate
 npm run dev
 ```
 
-Access the application at `http://localhost:3000`.
+Open [the local catalog](http://localhost:3000). A database is optional for preview. For real orders, accounts and quote submissions, follow [the new store setup](README.md#connect-a-new-store).
 
----
-
-## 3. Verification Commands
-
-Run the full verification suite:
-```bash
-# Type check
-npx tsc --noEmit
-
-# Linting
+```sh
 npm run lint
-
-# Build production bundle
 npm run build
+npm run check:orbit
 ```

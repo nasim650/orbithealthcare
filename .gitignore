@@ -58,3 +58,7 @@ prompt
 server.log
 # Skills directory
 /skills/
+
+# Original design files stay local. The web assets live in public/.
+/orbit healthcare/
+/generated_images/

@@ -134,11 +134,13 @@ async function fetchProductsData(url: URL, isAdminUser: boolean) {
   // kept only for ranking and for filters that need per-row computation.
   const searchTerm = search ? search.trim() : ''
   const andGroups: Record<string, unknown>[] = []
+  if (inStock === 'true' || Number.isFinite(maxPriceNum)) andGroups.push({ price: { gt: 0 } })
   if (searchTerm) {
     const words = searchTerm.split(/\s+/).filter((w) => w.length > 2)
     andGroups.push({
       OR: [
         { name: { contains: searchTerm, mode: 'insensitive' } },
+        { tags: { contains: searchTerm, mode: 'insensitive' } },
         { shortDescription: { contains: searchTerm, mode: 'insensitive' } },
         ...words.map((w) => ({ name: { contains: w, mode: 'insensitive' } })),
         ...words.map((w) => ({ shortDescription: { contains: w, mode: 'insensitive' } })),
@@ -175,7 +177,7 @@ async function fetchProductsData(url: URL, isAdminUser: boolean) {
     let filtered = allProducts
 
     if (searchTerm) {
-      filtered = filtered.filter(p => getRelevanceScore(p.name, p.shortDescription, searchTerm) > 0)
+      filtered = filtered.filter(p => getRelevanceScore(p.name, p.shortDescription, searchTerm) > 0 || p.tags?.toLowerCase().includes(searchTerm.toLowerCase()))
       filtered.sort((a, b) => getRelevanceScore(b.name, b.shortDescription, searchTerm) - getRelevanceScore(a.name, a.shortDescription, searchTerm))
     }
 
@@ -332,7 +334,7 @@ export async function POST(request: NextRequest) {
       metaTitle, metaDescription, metaKeywords,
     } = body
 
-    if (!name || !price || !categoryId || !unit) {
+    if (!name || price == null || price === '' || !Number.isFinite(Number(price)) || Number(price) < 0 || !categoryId || !unit) {
       return NextResponse.json({ success: false, error: 'Missing required fields' }, { status: 400 })
     }
 
@@ -351,9 +353,9 @@ export async function POST(request: NextRequest) {
         price: parseFloat(price),
         discountPrice: discountPrice ? parseFloat(discountPrice) : null,
         unit,
-        stock: parseInt(stock),
+        stock: parseInt(stock ?? 0),
         categoryId,
-        subcategoryId,
+        subcategoryId: subcategoryId || null,
         isFeatured: isFeatured || false,
         isBestSeller: isBestSeller || false,
         isNewArrival: isNewArrival || false,

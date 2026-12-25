@@ -22,7 +22,7 @@ export function slugify(text: string): string {
 }
 
 /**
- * Generate a unique order number like KK-YYYYMMDD-NNNNN
+ * Generate a unique order number like OH-YYYYMMDD-NNNNN
  * Uses timestamp + random to avoid collisions under concurrent load
  */
 export function generateOrderNumber(): string {
@@ -31,7 +31,7 @@ export function generateOrderNumber(): string {
   const month = String(now.getMonth() + 1).padStart(2, '0')
   const day = String(now.getDate()).padStart(2, '0')
   const random = Math.floor(Math.random() * 100000).toString().padStart(5, '0')
-  return `KK-${year}${month}${day}-${random}`
+  return `OH-${year}${month}${day}-${random}`
 }
 
 /**

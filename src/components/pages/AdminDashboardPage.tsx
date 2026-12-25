@@ -124,7 +124,7 @@ function getPageTitle(page: PageName): string {
 }
 
 export default function AdminDashboardPage() {
-  const { currentPage, navigate, user, siteConfig } = useAppStore()
+  const { currentPage, navigate, user } = useAppStore()
   const [contactUnreadCount, setContactUnreadCount] = useState(0)
 
   useEffect(() => {
@@ -153,21 +153,9 @@ export default function AdminDashboardPage() {
       <Sidebar side="left" variant="sidebar" collapsible="icon" className="border-r-0">
         <SidebarHeader className="bg-primary text-primary-foreground p-4">
           <div className="flex items-center gap-2 group-data-[collapsible=icon]:justify-center">
-            {siteConfig?.logo ? (
-              <img
-                src={siteConfig.logo}
-                alt="Khati Khadyo"
-                className="h-8 w-auto object-contain rounded-md group-data-[collapsible=icon]:mx-auto"
-              />
-            ) : (
-              <img
-                src="/all_logo.png"
-                alt="Khati Khadyo"
-                className="h-8 w-auto object-contain rounded-md group-data-[collapsible=icon]:mx-auto"
-              />
-            )}
+            <img src="/logo.png" alt="Orbit Healthcare" className="h-8 w-auto object-contain rounded-md group-data-[collapsible=icon]:mx-auto" />
             <div className="group-data-[collapsible=icon]:hidden">
-              <h2 className="text-sm font-bold leading-tight">Khati Khadyo</h2>
+              <h2 className="text-sm font-bold leading-tight">Orbit Healthcare</h2>
               <p className="text-xs text-primary-foreground/70">Admin Panel</p>
             </div>
           </div>
@@ -235,7 +223,7 @@ export default function AdminDashboardPage() {
                 {user?.name ?? 'Admin'}
               </p>
               <p className="text-xs text-primary-foreground/60 truncate">
-                {user?.email ?? 'admin@khatikhadyo.com'}
+                {user?.email ?? 'admin@orbithealthcare.test'}
               </p>
             </div>
           </div>

@@ -12,8 +12,8 @@
  */
 
 const BASE = process.env.PROBE_BASE_URL || 'http://localhost:3000'
-const ADMIN_ID = process.env.PROBE_ADMIN_ID || 'admin@khatikhadyo.com'
-const ADMIN_PW = process.env.PROBE_ADMIN_PW || 'admin123'
+const ADMIN_ID = process.env.PROBE_ADMIN_ID || 'admin@orbithealthcare.test'
+const ADMIN_PW = process.env.PROBE_ADMIN_PW || process.env.ORBIT_ADMIN_PASSWORD
 const RUN_PERF = process.argv.includes('--perf')
 
 const results = []

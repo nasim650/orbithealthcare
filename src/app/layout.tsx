@@ -3,47 +3,21 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { Providers } from "@/components/Providers";
 
-const geistSans = { variable: "font-sans" };
-const geistMono = { variable: "font-mono" };
+import { orbit } from "@/lib/orbit";
 
-export async function generateMetadata(): Promise<Metadata> {
-  // In a real app we could fetch from DB here:
-  // const siteConfig = await prisma.siteConfig.findMany(...)
-  
-  return {
-    title: "Khati Khadyo - Authentic Bangladeshi Food Products",
-    description: "Premium authentic Bangladeshi food products delivered fresh to your doorstep.",
-    keywords: ["Khati Khadyo", "Bangladeshi food", "authentic food", "organic food"],
-    authors: [{ name: "Khati Khadyo" }],
-    icons: {
-      icon: [
-        { url: "/all_logo.png", type: "image/png" },
-        { url: "/favicon.png", type: "image/png" },
-      ],
-      apple: "/all_logo.png",
-    },
-    openGraph: {
-      title: "Khati Khadyo - Authentic Bangladeshi Food Products",
-      description: "Premium authentic Bangladeshi food products delivered fresh to your doorstep.",
-      siteName: "Khati Khadyo",
-      type: "website",
-      images: [
-        {
-          url: "/all_logo.png",
-          width: 800,
-          height: 600,
-          alt: "Khati Khadyo Logo",
-        }
-      ]
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: "Khati Khadyo - Authentic Bangladeshi Food Products",
-      description: "Premium authentic Bangladeshi food products delivered fresh to your doorstep.",
-      images: ["/all_logo.png"],
-    },
-  };
-}
+export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL || "http://localhost:3000"),
+  title: orbit.title,
+  description: orbit.description,
+  keywords: ["Orbit Healthcare", "laboratory equipment", "analyzers", "reagents", "Rangpur", "Bangladesh"],
+  authors: [{ name: orbit.name }],
+  icons: { icon: "/favicon.png", apple: "/apple-touch-icon.png" },
+  openGraph: {
+    title: orbit.title, description: orbit.description, siteName: orbit.name, type: "website",
+    images: [{ url: orbit.cover, width: 1600, height: 600, alt: orbit.name }],
+  },
+  twitter: { card: "summary_large_image", title: orbit.title, description: orbit.description, images: [orbit.cover] },
+};
 
 export default function RootLayout({
   children,
@@ -53,7 +27,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
+        className={`font-sans antialiased bg-background text-foreground`}
       >
         <Providers>{children}</Providers>
         <Toaster 

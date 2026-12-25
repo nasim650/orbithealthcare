@@ -19,9 +19,9 @@ export async function GET(request: NextRequest) {
       where: {
         status: 'active',
         OR: [
-          { name: { contains: q } },
-          { tags: { contains: q } },
-          { shortDescription: { contains: q } },
+          { name: { contains: q, mode: 'insensitive' } },
+          { tags: { contains: q, mode: 'insensitive' } },
+          { shortDescription: { contains: q, mode: 'insensitive' } },
         ],
       },
       select: {
@@ -41,8 +41,8 @@ export async function GET(request: NextRequest) {
       where: {
         isActive: true,
         OR: [
-          { name: { contains: q } },
-          { slug: { contains: q } },
+          { name: { contains: q, mode: 'insensitive' } },
+          { slug: { contains: q, mode: 'insensitive' } },
         ],
       },
       select: {

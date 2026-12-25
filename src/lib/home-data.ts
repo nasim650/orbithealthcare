@@ -1,3 +1,4 @@
+import { previewHome, previewMode } from './orbit-preview'
 import { db } from '@/lib/db'
 import { getCachedData } from '@/lib/cache'
 
@@ -31,7 +32,7 @@ export interface Category {
   icon?: string
   description?: string
   showInHome?: boolean
-  bengaliName?: string
+  showInMenu?: boolean
 }
 
 export interface Product {
@@ -52,12 +53,14 @@ export interface Product {
 }
 
 export interface HomeInitialData {
+  preview?: boolean
   banners: Banner[]
   categories: Category[]
   products: Product[]
 }
 
 export async function getHomeInitialData(): Promise<HomeInitialData> {
+  if (previewMode()) return previewHome
   const now = new Date()
 
   // Cached with the existing collection keys so the standard mutations'
@@ -86,6 +89,7 @@ export async function getHomeInitialData(): Promise<HomeInitialData> {
       // Categories with active subcategories, default limit 10 (mirrors
       // GET /api/categories called without params).
       db.category.findMany({
+        where: { isActive: true },
         include: {
           subcategories: { where: { isActive: true }, orderBy: { sortOrder: 'asc' } },
         },

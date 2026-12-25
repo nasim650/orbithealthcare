@@ -1,3 +1,4 @@
+import { orbit } from './orbit'
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import { extractItems } from '@/lib/api'
@@ -129,7 +130,7 @@ export interface SiteConfig {
 
 function getOrCreateSessionId(): string {
   if (typeof window === 'undefined') return ''
-  const KEY = 'kk_session_id'
+  const KEY = 'orbit_session_id'
   let id = localStorage.getItem(KEY)
   if (!id) {
     id = `session_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`
@@ -140,7 +141,7 @@ function getOrCreateSessionId(): string {
 
 function getSessionId(): string | null {
   if (typeof window === 'undefined') return null
-  return localStorage.getItem('kk_session_id')
+  return localStorage.getItem('orbit_session_id')
 }
 
 // ─── Store Interface ─────────────────────────────────────────────────────────
@@ -217,7 +218,6 @@ export interface AppStore {
   markAsRead: (notificationId: string) => void
   markAllAsRead: () => void
   clearNotifications: () => void
-  initDemoNotifications: () => void
 
   // ── Recently Viewed ──
   recentlyViewed: string[]
@@ -253,23 +253,11 @@ export interface AppStore {
 // ─── Default Site Config ──────────────────────────────────────────────────────
 
 const defaultSiteConfig: SiteConfig = {
-  siteName: 'Khati Khadyo',
-  tagline: 'Authentic Bangladeshi Food Products',
-  description: 'Premium authentic Bangladeshi food products delivered fresh to your doorstep.',
-  logo: '/all_logo.png',
-  favicon: '/all_logo.png',
-  primaryColor: '#2D6A4F',
-  secondaryColor: '#B8860B',
-  accentColor: '#D4A574',
-  currency: 'BDT',
-  currencySymbol: '৳',
-  phone: '+880 1XXX-XXXXXX',
-  email: 'info@khatikhadyo.com',
-  address: 'Dhaka, Bangladesh',
-  socialLinks: {
-    facebook: 'https://facebook.com/khatikhadyo',
-    instagram: 'https://instagram.com/khatikhadyo',
-  },
+  siteName: orbit.name, tagline: orbit.tagline, description: orbit.description,
+  logo: orbit.logo, favicon: '/favicon.png',
+  primaryColor: '#007960', secondaryColor: '#113c3b', accentColor: '#e4f6f1',
+  currency: 'BDT', currencySymbol: '৳',
+  phone: orbit.phone, email: '', address: orbit.address, socialLinks: {},
   freeShippingThreshold: 500,
   shippingCharge: 60,
   taxRate: 0,
@@ -277,16 +265,16 @@ const defaultSiteConfig: SiteConfig = {
   enableOnlinePayment: false,
   minOrderAmount: 0,
   returnWindowDays: 7,
-  deliveryZones: ['Dhaka', 'Chittagong', 'Sylhet', 'Rajshahi', 'Khulna'],
+  deliveryZones: ['Rangpur', 'Dhaka', 'Chittagong', 'Sylhet', 'Rajshahi', 'Khulna'],
   maintenanceMode: false,
   // ── Homepage business settings (Round 3E) ──
-  announcementEnabled: true,
-  announcementText: 'Selected items at special prices',
+  announcementEnabled: false,
+  announcementText: '',
   freeDeliveryEnabled: true,
   freeDeliveryMinAmount: 500,
   freeDeliveryMessage: 'Free Delivery on Orders Above ৳500',
 
-  homepagePromoText: '100% Authentic Bangladeshi Products',
+  homepagePromoText: 'Laboratory equipment and reagents',
 }
 
 // ─── Store Implementation ─────────────────────────────────────────────────────
@@ -302,7 +290,7 @@ export const useAppStore = create<AppStore>()(
       pageParams: {},
 
       navigate: (page, params = {}) => {
-        set({ currentPage: page, pageParams: params })
+        set({ currentPage: page, pageParams: params, searchQuery: String(params.search ?? ''), selectedCategory: String(params.category ?? '') })
         if (typeof window !== 'undefined') {
           window.scrollTo({ top: 0, behavior: 'smooth' })
         }
@@ -382,8 +370,8 @@ export const useAppStore = create<AppStore>()(
         })
         // Clear persisted user data but keep session id for guest cart
         if (typeof window !== 'undefined') {
-          localStorage.removeItem('kk_user')
-          localStorage.removeItem('kk_token')
+          localStorage.removeItem('orbit_user')
+          localStorage.removeItem('orbit_token')
         }
       },
 
@@ -488,7 +476,7 @@ export const useAppStore = create<AppStore>()(
                   price: safePrice,
                   discountPrice: safeDiscountPrice,
                   quantity: savedQty,
-                  unit: item.unit || 'kg',
+                  unit: item.unit || 'unit',
                   image: item.image || '/placeholder.png',
                   stock: Number.isFinite(Number(item.stock)) ? Number(item.stock) : 0,
                 },
@@ -657,7 +645,7 @@ export const useAppStore = create<AppStore>()(
                 price: Number(product?.price) || 0,
                 discountPrice: product?.discountPrice != null ? Number(product.discountPrice) : null,
                 quantity: item.quantity as number,
-                unit: (item.unit as string) || (product?.unit as string) || 'kg',
+                unit: (item.unit as string) || (product?.unit as string) || 'unit',
                 image: (images?.[0]?.url as string) || '/placeholder.png',
                 stock: Number(product?.stock) || 0,
               }
@@ -882,57 +870,6 @@ export const useAppStore = create<AppStore>()(
 
       clearNotifications: () => set({ notifications: [] }),
 
-      initDemoNotifications: () => {
-        const existing = get().notifications
-        if (existing.length > 0) return
-        const now = Date.now()
-        const demos: Omit<NotificationItem, 'id' | 'timestamp' | 'isRead'>[] = [
-          {
-            type: 'order_update',
-            title: 'Order Shipped!',
-            description: 'Your order #KK-2847 has been shipped and is on its way to Dhaka.',
-            link: 'orders',
-          },
-          {
-            type: 'promo',
-            title: 'ঈদ স্পেশাল অফার! 🎉',
-            description: 'Get 25% off on all premium spices. Use code: EID25',
-            link: 'offers',
-          },
-          {
-            type: 'restock',
-            title: 'Back in Stock: Aromatic Basmati Rice',
-            description: 'The premium Basmati rice you bookmarked is back in stock. Order now!',
-            link: 'products',
-          },
-          {
-            type: 'price_drop',
-            title: 'Price Drop Alert! 📉',
-            description: 'Sundarban Honey price dropped from ৳850 to ৳650. Grab it now!',
-            link: 'products',
-          },
-          {
-            type: 'order_update',
-            title: 'Order Delivered',
-            description: 'Your order #KK-2791 has been delivered successfully. Enjoy!',
-            link: 'orders',
-          },
-          {
-            type: 'promo',
-            title: 'Free Delivery Weekend',
-            description: 'Free delivery on orders above ৳500 this weekend. Don\'t miss out!',
-            link: 'offers',
-          },
-        ]
-        const notifications: NotificationItem[] = demos.map((d, i) => ({
-          ...d,
-          id: `demo_notif_${i}`,
-          timestamp: new Date(now - i * 3600000 * (i + 1)).toISOString(),
-          isRead: i >= 3,
-        }))
-        set({ notifications })
-      },
-
       // ── Recently Viewed ──────────────────────────────────────────────────────
       recentlyViewed: [],
 
@@ -1019,7 +956,7 @@ export const useAppStore = create<AppStore>()(
             freeShippingThreshold: Number(configMap.free_delivery_min) || defaultSiteConfig.freeShippingThreshold,
             shippingCharge: Number(configMap.delivery_charge) || defaultSiteConfig.shippingCharge,
             taxRate: Number(configMap.taxRate) || defaultSiteConfig.taxRate,
-            enableCod: configMap.cod_enabled === 'true' || defaultSiteConfig.enableCod,
+            enableCod: configMap.cod_enabled === undefined ? defaultSiteConfig.enableCod : configMap.cod_enabled === 'true',
             enableOnlinePayment: configMap.enableOnlinePayment === 'true' || defaultSiteConfig.enableOnlinePayment,
             minOrderAmount: Number(configMap.minOrderAmount) || defaultSiteConfig.minOrderAmount,
             returnWindowDays: Number(configMap.returnWindowDays) || defaultSiteConfig.returnWindowDays,
@@ -1053,7 +990,7 @@ export const useAppStore = create<AppStore>()(
       getOrCreateSessionId: () => getOrCreateSessionId(),
     }),
     {
-      name: 'kk-app-store',
+      name: 'orbit-app-store',
       skipHydration: true,
       storage: createJSONStorage(() => {
         // SSR-safe: return a mock on server side
@@ -1122,5 +1059,5 @@ if (typeof window !== 'undefined') {
   // Write the rehydrated state to localStorage to ensure consistency
   const state = useAppStore.getState()
   const partialState = (useAppStore.persist.getOptions().partialize as any)(state)
-  localStorage.setItem('kk-app-store', JSON.stringify({ state: partialState, version: 1 }))
+  localStorage.setItem('orbit-app-store', JSON.stringify({ state: partialState, version: 1 }))
 }

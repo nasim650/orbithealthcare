@@ -58,7 +58,7 @@ export async function rateLimit(
   if (!redis) return inMemoryRateLimit(key, limit, windowMs)
 
   try {
-    const redisKey = `rate-limit:${key}`
+    const redisKey = `orbit:rate-limit:${key}`
     const count = await redis.incr(redisKey)
     if (count === 1) await redis.pexpire(redisKey, windowMs)
 

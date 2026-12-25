@@ -1,6 +1,6 @@
-# 🤝 Contributing Guidelines — Khati Khadyo
+# 🤝 Contributing Guidelines — Orbit Healthcare
 
-Thank you for contributing to Khati Khadyo! Please follow these standards to ensure code quality and system maintainability.
+Thank you for contributing to Orbit Healthcare! Please follow these standards to ensure code quality and system maintainability.
 
 ---
 

@@ -51,12 +51,12 @@ export async function POST(request: NextRequest) {
       const product = wishItem.product
 
       // Skip out of stock or inactive products
-      if (!product || product.stock <= 0 || product.status !== 'active') {
+      if (!product || product.price <= 0 || (product.discountPrice ?? product.price) <= 0 || product.stock <= 0 || product.status !== 'active') {
         skippedCount++
         skippedItems.push({
           productId: wishItem.productId,
           name: product?.name || 'Unknown Product',
-          reason: !product ? 'Product not found' : product.stock <= 0 ? 'Out of stock' : 'Product unavailable',
+          reason: !product ? 'Product not found' : product.price <= 0 ? 'Price on request' : product.stock <= 0 ? 'Out of stock' : 'Product unavailable',
         })
         continue
       }
@@ -79,7 +79,7 @@ export async function POST(request: NextRequest) {
             userId,
             productId: product.id,
             quantity: 1,
-            unit: product.unit || 'kg',
+            unit: product.unit || 'unit',
           },
         })
       }

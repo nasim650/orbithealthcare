@@ -175,6 +175,9 @@ export async function POST(request: NextRequest) {
         )
       }
 
+      if (product.price <= 0 || (product.discountPrice ?? product.price) <= 0) {
+        return NextResponse.json({ success: false, error: 'Please request a quotation for this product.' }, { status: 400 })
+      }
       if (product.stock < item.quantity) {
         return NextResponse.json(
           { success: false, error: `Insufficient stock for ${product.name}` },

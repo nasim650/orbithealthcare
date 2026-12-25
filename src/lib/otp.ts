@@ -75,7 +75,7 @@ async function deliverSmsOtp(phone: string, purpose: OtpPurpose, code: string): 
       body: JSON.stringify({
         to: phone,
         from: sender,
-        message: `Your Khati Khadyo code to ${action} is ${code}. It expires in 5 minutes. Do not share this code.`,
+        message: `Your Orbit Healthcare code to ${action} is ${code}. It expires in 5 minutes. Do not share this code.`,
       }),
     })
   } catch {

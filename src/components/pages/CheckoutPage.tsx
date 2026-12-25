@@ -107,7 +107,7 @@ export default function CheckoutPage() {
   const sub = subtotal()
   const standardShipping = siteConfig?.shippingCharge || 60
   const expressShipping = 120
-  const freeThreshold = siteConfig?.freeShippingThreshold || 1500
+  const freeThreshold = siteConfig?.freeShippingThreshold || 500
   const onlinePaymentEnabled = siteConfig?.enableOnlinePayment === true
 
   useEffect(() => {
@@ -432,7 +432,7 @@ export default function CheckoutPage() {
               <ShoppingBag className="h-12 w-12 text-primary" />
             </div>
             <h2 className="text-2xl font-bold mb-2">Your cart is empty</h2>
-            <p className="text-muted-foreground mb-6 text-sm">Explore our premium organic products and add items to your cart before proceeding to checkout.</p>
+            <p className="text-muted-foreground mb-6 text-sm">Explore our laboratory products and add items to your cart before proceeding to checkout.</p>
             <Button onClick={() => navigate('products')} className="rounded-xl px-8 h-12 shadow-sm font-semibold">
               Browse Products
             </Button>
@@ -583,7 +583,7 @@ export default function CheckoutPage() {
             ) : (
               <div className="flex gap-2">
                 <Input
-                  placeholder="Enter coupon code (e.g. KHATI10)"
+                  placeholder="Enter coupon code"
                   value={couponCode}
                   onChange={(e) => {
                     setCouponCode(e.target.value)
@@ -674,12 +674,8 @@ export default function CheckoutPage() {
       <div className="bg-background border-b sticky top-16 z-30 shadow-sm">
         <div className="container mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity" onClick={() => navigate('home')}>
-            {siteConfig?.logo ? (
-              <img src={siteConfig.logo} alt="Khati Khadyo" className="h-7 w-auto object-contain" />
-            ) : (
-              <img src="/all_logo.png" alt="Khati Khadyo" className="h-7 w-auto object-contain" />
-            )}
-            <span className="font-bold text-base hidden sm:block">Khati Khadyo</span>
+            <img src="/logo.png" alt="Orbit Healthcare" className="h-8 w-8 rounded-md" />
+            <span className="font-bold text-base hidden sm:block">Orbit Healthcare</span>
           </div>
           <Button
             variant="ghost"

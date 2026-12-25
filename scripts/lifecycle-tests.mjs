@@ -12,8 +12,8 @@
  */
 
 const BASE = process.env.PROBE_BASE_URL || 'http://localhost:3000'
-const ADMIN_ID = process.env.PROBE_ADMIN_ID || 'admin@khatikhadyo.com'
-const ADMIN_PW = process.env.PROBE_ADMIN_PW || 'admin123'
+const ADMIN_ID = process.env.PROBE_ADMIN_ID || 'admin@orbithealthcare.test'
+const ADMIN_PW = process.env.PROBE_ADMIN_PW || process.env.ORBIT_ADMIN_PASSWORD
 const RUN = Date.now() // unique suffix so stale leftovers can never collide
 
 import { PrismaClient } from '@prisma/client'
@@ -150,7 +150,7 @@ async function main() {
       body: {
         name: `TEST Lifecycle Product ${RUN}`,
         price: 100,
-        unit: 'kg',
+        unit: 'unit',
         stock: 10,
         categoryId,
         status: 'inactive',
@@ -191,7 +191,7 @@ async function main() {
       body: {
         name: `TEST Lifecycle Active Product ${RUN}`,
         price: 100,
-        unit: 'kg',
+        unit: 'unit',
         stock: 10,
         categoryId,
         status: 'active',
@@ -264,7 +264,7 @@ async function main() {
       guestPhone: '01700000009',
       guestAddress: 'Test Village, Test District, 1234',
       paymentMethod: 'cod',
-      items: [{ productId: activeProductId, quantity: 1, unit: 'kg' }],
+      items: [{ productId: activeProductId, quantity: 1, unit: 'unit' }],
       ...(couponCode ? { couponCode } : {}),
       clientRequestId: `lifecycle-idem-${Date.now()}`,
     }
@@ -325,7 +325,7 @@ async function main() {
         guestPhone: '01700000008',
         guestAddress: 'Test Village 2, Test District, 1234',
         paymentMethod: 'cod',
-        items: [{ productId: activeProductId, quantity: 1, unit: 'kg' }],
+        items: [{ productId: activeProductId, quantity: 1, unit: 'unit' }],
         clientRequestId: `lifecycle-chain-${Date.now()}`,
       },
     })
@@ -357,7 +357,7 @@ async function main() {
 
     // 5d. Guest without recipient details must be rejected (D9)
     const noGuest = await req('POST', '/api/orders', {
-      body: { paymentMethod: 'cod', items: [{ productId: activeProductId, quantity: 1, unit: 'kg' }], clientRequestId: `lifecycle-noguest-${Date.now()}` },
+      body: { paymentMethod: 'cod', items: [{ productId: activeProductId, quantity: 1, unit: 'unit' }], clientRequestId: `lifecycle-noguest-${Date.now()}` },
     })
     record('order: guest without recipient details -> 400', noGuest.status === 400, `got ${noGuest.status}`)
   } else {

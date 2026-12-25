@@ -111,7 +111,7 @@ const emptyProduct: Partial<Product> = {
   shortDescription: '',
   price: 0,
   discountPrice: null,
-  unit: 'kg',
+  unit: 'unit',
   stock: 0,
   categoryId: '',
   subcategoryId: '',
@@ -232,6 +232,7 @@ export default function AdminProductsPage() {
       const payload = {
         ...editingProduct,
         slug: editingProduct.slug || generateSlug(editingProduct.name),
+        subcategoryId: editingProduct.subcategoryId || null,
         price: Number(editingProduct.price) || 0,
         discountPrice: editingProduct.discountPrice ? Number(editingProduct.discountPrice) : null,
         stock: Number(editingProduct.stock) || 0,
@@ -517,7 +518,7 @@ export default function AdminProductsPage() {
                       </TableCell>
                       <TableCell>
                         <div className="text-sm">
-                          <span className="font-medium">৳{product.price}</span>
+                          <span className="font-medium">{product.price > 0 ? '৳' + product.price.toLocaleString() : 'On request'}</span>
                           {product.discountPrice && (
                             <span className="ml-1 text-xs text-muted-foreground line-through">
                               ৳{product.discountPrice}
@@ -527,10 +528,10 @@ export default function AdminProductsPage() {
                       </TableCell>
                       <TableCell>
                         <Badge
-                          variant={product.stock <= 5 ? 'destructive' : 'secondary'}
+                          variant={product.price > 0 && product.stock <= 5 ? 'destructive' : 'secondary'}
                           className="text-xs"
                         >
-                          {product.stock} {product.unit}
+                          {product.price > 0 ? product.stock + ' ' + product.unit : 'By inquiry'}
                         </Badge>
                       </TableCell>
                       <TableCell>
@@ -706,7 +707,7 @@ export default function AdminProductsPage() {
                     onValueChange={(value) =>
                       setEditingProduct((prev) => ({
                         ...prev,
-                        subcategoryId: value,
+                        subcategoryId: value || null,
                       }) as Partial<Product>)
                     }
                   >
@@ -749,7 +750,7 @@ export default function AdminProductsPage() {
             <TabsContent value="pricing" className="space-y-4 mt-4">
               <div className="grid gap-4 sm:grid-cols-3">
                 <div className="space-y-2">
-                  <Label>Price (৳) *</Label>
+                  <Label>Price (৳) · 0 for quotations</Label>
                   <Input
                     type="number"
                     value={editingProduct?.price ?? 0}
@@ -777,7 +778,7 @@ export default function AdminProductsPage() {
                 <div className="space-y-2">
                   <Label>Unit</Label>
                   <Select
-                    value={editingProduct?.unit ?? 'kg'}
+                    value={editingProduct?.unit ?? 'unit'}
                     onValueChange={(value) =>
                       setEditingProduct((prev) => ({
                         ...prev,
@@ -789,9 +790,9 @@ export default function AdminProductsPage() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="kg">Kg</SelectItem>
-                      <SelectItem value="g">Gram</SelectItem>
-                      <SelectItem value="piece">Piece</SelectItem>
+                      <SelectItem value="unit">Unit</SelectItem>
+                      <SelectItem value="kit">Kit</SelectItem>
+                      <SelectItem value="set">Set</SelectItem>
                       <SelectItem value="pack">Pack</SelectItem>
                       <SelectItem value="bottle">Bottle</SelectItem>
                       <SelectItem value="liter">Liter</SelectItem>
@@ -940,7 +941,7 @@ export default function AdminProductsPage() {
                 </div>
               </div>
               <div className="space-y-2">
-                <Label>Ingredients</Label>
+                <Label>Contents / accessories</Label>
                 <Textarea
                   value={editingProduct?.ingredients ?? ''}
                   onChange={(e) =>
@@ -949,7 +950,7 @@ export default function AdminProductsPage() {
                       ingredients: e.target.value,
                     }) as Partial<Product>)
                   }
-                  placeholder="List ingredients"
+                  placeholder="List included accessories or kit contents"
                   rows={3}
                 />
               </div>

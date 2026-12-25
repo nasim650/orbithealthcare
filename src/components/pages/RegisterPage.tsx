@@ -236,7 +236,7 @@ export default function RegisterPage() {
       <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
         <svg className="absolute inset-0 w-full h-full opacity-[0.03]" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <pattern id="reg-food-pattern" x="0" y="0" width="60" height="60" patternUnits="userSpaceOnUse">
+            <pattern id="reg-lab-pattern" x="0" y="0" width="60" height="60" patternUnits="userSpaceOnUse">
               <circle cx="30" cy="30" r="8" fill="none" stroke="#2D6A4F" strokeWidth="1.5" />
               <path d="M30 22 L30 38 M22 30 L38 30" stroke="#2D6A4F" strokeWidth="0.5" opacity="0.5" />
             </pattern>
@@ -244,7 +244,7 @@ export default function RegisterPage() {
               <circle cx="15" cy="15" r="1" fill="#B8860B" opacity="0.4" />
             </pattern>
           </defs>
-          <rect width="100%" height="100%" fill="url(#reg-food-pattern)" />
+          <rect width="100%" height="100%" fill="url(#reg-lab-pattern)" />
           <rect width="100%" height="100%" fill="url(#reg-dot-pattern)" />
         </svg>
         <motion.div
@@ -288,12 +288,6 @@ export default function RegisterPage() {
           />
         </div>
 
-        {/* Floating food icons */}
-        <motion.div className="absolute top-24 left-12 text-5xl opacity-20" animate={{ y: [0, -8, 0], rotate: [0, 5, 0] }} transition={{ duration: 3.2, repeat: Infinity }}>🥘</motion.div>
-        <motion.div className="absolute top-1/2 right-16 text-4xl opacity-20" animate={{ y: [0, -6, 0], rotate: [0, -5, 0] }} transition={{ duration: 4, repeat: Infinity, delay: 0.8 }}>🌿</motion.div>
-        <motion.div className="absolute bottom-1/3 left-1/4 text-4xl opacity-20" animate={{ y: [0, -10, 0] }} transition={{ duration: 3.8, repeat: Infinity, delay: 1.2 }}>🍯</motion.div>
-        <motion.div className="absolute bottom-20 right-20 text-5xl opacity-20" animate={{ y: [0, -7, 0] }} transition={{ duration: 4.2, repeat: Infinity, delay: 0.3 }}>🫒</motion.div>
-
         <div className="relative z-10 flex flex-col justify-center items-center px-12 text-white">
           {/* Bengali Welcome */}
           <motion.div
@@ -312,7 +306,7 @@ export default function RegisterPage() {
             </motion.p>
             <h1 className="text-5xl font-bold mb-2 gradient-text-white">যোগ দিন!</h1>
             <p className="text-white/70 text-lg text-center">
-              Create an account and start exploring authentic Bangladeshi food products
+              Create an account and start exploring laboratory equipment and reagents
             </p>
           </motion.div>
 
@@ -324,8 +318,8 @@ export default function RegisterPage() {
             className="w-24 h-24 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center mb-8 shadow-2xl ring-1 ring-white/20 overflow-hidden"
           >
             <img
-              src="/all_logo.png"
-              alt="Khati Khadyo"
+              src="/logo.png"
+              alt="Orbit Healthcare"
               className="h-20 w-auto object-contain"
             />
           </motion.div>
@@ -424,8 +418,8 @@ export default function RegisterPage() {
           <div className="relative">
             <div className="w-14 h-14 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center mx-auto mb-3 shadow-lg overflow-hidden">
               <img
-                src="/all_logo.png"
-                alt="Khati Khadyo"
+                src="/logo.png"
+                alt="Orbit Healthcare"
                 className="h-10 w-auto object-contain"
               />
             </div>
@@ -449,7 +443,7 @@ export default function RegisterPage() {
                   <div className="flex justify-center mb-4">
                     <img
                       src={siteConfig.logo}
-                      alt="Khati Khadyo"
+                      alt="Orbit Healthcare"
                       className="h-12 w-auto object-contain"
                     />
                   </div>

@@ -229,7 +229,7 @@ export async function POST(
       totalSteps: 5,
       timeline,
       trackingNumber: updatedOrder.orderNumber,
-      carrier: 'Khati Khadyo Delivery',
+      carrier: 'Orbit Healthcare Delivery',
     }
 
     // Enhance items with product images

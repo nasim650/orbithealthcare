@@ -77,7 +77,7 @@ function CustomerPageRenderer({ initialData }: { initialData?: HomeInitialData }
     case 'home':
       return <HomePage initialData={initialData} />
     case 'products':
-      return <Suspense fallback={<PageLoader />}><ProductsPage /></Suspense>
+      return <Suspense fallback={<PageLoader />}><ProductsPage preview={initialData?.preview} /></Suspense>
     case 'product-detail':
       return <Suspense fallback={<PageLoader />}><ProductDetailPage /></Suspense>
     case 'cart':
@@ -103,7 +103,7 @@ function CustomerPageRenderer({ initialData }: { initialData?: HomeInitialData }
     case 'wishlist':
       return <Suspense fallback={<PageLoader />}><WishlistPage /></Suspense>
     case 'contact':
-      return <Suspense fallback={<PageLoader />}><ContactPage /></Suspense>
+      return <Suspense fallback={<PageLoader />}><ContactPage preview={initialData?.preview} /></Suspense>
     case 'terms':
       return <Suspense fallback={<PageLoader />}><TermsPage /></Suspense>
     case 'privacy':
@@ -142,6 +142,12 @@ export default function AppShell({ initialData }: { initialData?: HomeInitialDat
   useEffect(() => {
     if (typeof window === 'undefined') return
     const params = new URLSearchParams(window.location.search)
+    const productId = params.get('product')
+    if (productId && /^[a-z0-9-]+$/i.test(productId)) {
+      window.history.replaceState({}, '', '/')
+      navigate('product-detail', { id: productId })
+      return
+    }
     const paymentStatus = params.get('payment')
     const orderId = params.get('orderId')
 
@@ -185,7 +191,7 @@ export default function AppShell({ initialData }: { initialData?: HomeInitialDat
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
-      <Navbar />
+      <Navbar categories={initialData?.categories ?? []} />
       <main className="flex-1">
         <Suspense
           fallback={
@@ -197,7 +203,7 @@ export default function AppShell({ initialData }: { initialData?: HomeInitialDat
           <CustomerPageRenderer initialData={initialData} />
         </Suspense>
       </main>
-      <Footer />
+      <Footer categories={initialData?.categories ?? []} />
 
       {/* Global overlays */}
       <CartSidebar />

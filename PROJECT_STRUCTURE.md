@@ -1,55 +1,22 @@
-# 📁 Project Structure — Khati Khadyo
+# Orbit Healthcare project structure
 
-```
-1/
-├── db/
-│   └── custom.db                 # SQLite local production/dev database
-├── prisma/
-│   └── schema.prisma             # Prisma database schema definition
-├── public/
-│   ├── uploads/                  # Uploaded product, category, and banner media
-│   └── all_logo.png              # Primary brand logo
-├── src/
-│   ├── app/                      # Next.js App Router (pages & API endpoints)
-│   │   ├── api/                  # 53 RESTful API route handlers
-│   │   │   ├── addresses/        # Customer shipping addresses
-│   │   │   ├── admin/            # Admin dashboard KPIs
-│   │   │   ├── auth/             # Login, register, token verification
-│   │   │   ├── banners/          # Promotional banner CMS
-│   │   │   ├── cart/             # Shopping cart synchronization & coupons
-│   │   │   ├── categories/       # Category hierarchy Management
-│   │   │   ├── contact/          # Support contact messages
-│   │   │   ├── coupons/          # Coupon validation & management
-│   │   │   ├── media/            # Enterprise Media Library asset management
-│   │   │   ├── orders/           # Order placement & status updates
-│   │   │   ├── payments/         # SSLCOMMERZ gateway initialization & IPN
-│   │   │   ├── policy-pages/     # CMS policy page content
-│   │   │   ├── products/         # Product catalog & autocomplete suggestions
-│   │   │   ├── reviews/          # Verified product reviews
-│   │   │   ├── site-config/      # Global site settings
-│   │   │   └── uploads/          # Multi-part image upload handler
-│   │   ├── globals.css           # Tailwind CSS design system tokens
-│   │   ├── layout.tsx            # Root layout wrapper with metadata
-│   │   └── page.tsx              # Application entrypoint & page router
-│   ├── components/
-│   │   ├── layout/               # Layout components (Navbar, Footer)
-│   │   ├── pages/                # Storefront & Admin page components
-│   │   │   ├── admin/            # Admin subpages (Products, Orders, Banners)
-│   │   │   ├── HomePage.tsx      # Premium storefront homepage
-│   │   │   ├── CartPage.tsx      # Shopping cart workspace
-│   │   │   ├── CheckoutPage.tsx  # Multi-step checkout wizard
-│   │   │   ├── ProductDetailPage.tsx # Rich product detail page
-│   │   │   ├── OrderDetailPage.tsx   # Order tracking & print view
-│   │   │   └── ...               # Account, policy, login, register pages
-│   │   └── ui/                   # Shadcn/UI primitive components
-│   └── lib/
-│       ├── api.ts                # authFetch client wrapper with JWT header
-│       ├── auth.ts               # JOSE JWT & bcrypt password utilities
-│       ├── prisma.ts             # Prisma Client singleton
-│       ├── store.ts              # Zustand global application state
-│       └── validation.ts         # Zod schemas for input validation
-├── .env                          # Environment variables
-├── next.config.ts                # Next.js configuration
-├── package.json                  # Dependencies & npm scripts
-└── tsconfig.json                 # TypeScript configuration
-```
+| Path | Purpose |
+| --- | --- |
+| src/app | App Router, page metadata, styles and API routes |
+| src/proxy.ts | Request guards and read-only preview routing |
+| src/components/layout | Main navigation and footer |
+| src/components/pages | Storefront and account screens |
+| src/components/pages/admin | Catalog, orders, messages, policies and site settings |
+| src/components/shared | Product cards, cart, checkout and other shared controls |
+| src/lib/orbit.ts | Shared brand details, groups, banner, settings and initial policy copy |
+| src/lib/catalog.json | Source for the nine catalog products used in preview and initial seed |
+| src/lib/orbit-preview.ts | In-memory catalog responses |
+| src/lib/home-data.ts | Server-rendered home data |
+| src/lib/store.ts | Client navigation, account, cart and wishlist state |
+| src/lib/db.ts | Prisma client |
+| prisma/schema.prisma | PostgreSQL models |
+| prisma/migrations | Versioned PostgreSQL migrations |
+| prisma/seed.ts | One-time initialization of a new Orbit store |
+| public/images/brand | Cover and home page photograph |
+| public/images/products | Original equipment photos named by product slug |
+| scripts/check-orbit.mjs | Database-free production build checks |

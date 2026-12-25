@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { checkCsrfOrigin } from '@/lib/csrf'
 
+import { previewApi, previewMode } from '@/lib/orbit-preview'
+
 // Next.js 16 renamed the `middleware` file convention to `proxy`.
 export function proxy(request: NextRequest) {
   // Central CSRF guard for every unsafe /api request. This is the primary
@@ -15,6 +17,8 @@ export function proxy(request: NextRequest) {
     const csrfResponse = checkCsrfOrigin(request)
     if (csrfResponse) return csrfResponse
   }
+
+  if (pathname.startsWith('/api/') && previewMode()) return previewApi(request.method, request.nextUrl)
 
   const response = NextResponse.next()
 

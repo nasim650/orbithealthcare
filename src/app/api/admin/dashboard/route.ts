@@ -64,7 +64,7 @@ export async function GET(request: NextRequest) {
       db.review.count({ where: { isApproved: true } }),
       db.order.count({ where: { orderStatus: 'delivered' } }),
       db.newsletterSubscriber.count({ where: { isActive: true } }),
-      db.product.count({ where: { stock: { lt: 10 }, status: 'active' } }),
+      db.product.count({ where: { stock: { lt: 10 }, price: { gt: 0 }, status: 'active' } }),
       // Current month revenue
       db.order.aggregate({
         _sum: { totalAmount: true },
@@ -114,7 +114,7 @@ export async function GET(request: NextRequest) {
       loyaltyStats,
     ] = await Promise.all([
       db.product.findMany({
-        where: { stock: { lt: 10 }, status: 'active' },
+        where: { stock: { lt: 10 }, price: { gt: 0 }, status: 'active' },
         select: {
           id: true,
           name: true,

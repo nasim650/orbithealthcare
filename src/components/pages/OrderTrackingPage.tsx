@@ -35,6 +35,7 @@ interface OrderItem {
 }
 
 interface OrderData {
+  id: string
   orderNumber: string
   orderStatus: string
   paymentStatus: string
@@ -46,13 +47,17 @@ interface OrderData {
 }
 
 export default function OrderTrackingPage() {
-  const { navigate } = useAppStore()
+  const { navigate, isAuthenticated } = useAppStore()
   const [orderNumber, setOrderNumber] = useState('')
   const [order, setOrder] = useState<OrderData | null>(null)
   const [loading, setLoading] = useState(false)
   const [searched, setSearched] = useState(false)
 
   const handleSearch = async () => {
+    if (!isAuthenticated) {
+      navigate('login')
+      return
+    }
     if (!orderNumber.trim()) {
       toast.error('Please enter an order number')
       return
@@ -60,7 +65,7 @@ export default function OrderTrackingPage() {
     setLoading(true)
     setSearched(true)
     try {
-      const res = await fetch(`/api/orders/${orderNumber.trim()}`)
+      const res = await fetch(`/api/orders/${encodeURIComponent(orderNumber.trim().toUpperCase())}`)
       if (!res.ok) throw new Error('Order not found')
       const data = await res.json()
       const orderData = data.data || data
@@ -111,17 +116,17 @@ export default function OrderTrackingPage() {
 
         <div className="container mx-auto px-4 relative z-10 max-w-2xl text-center">
           <div className="w-16 h-16 rounded-2xl bg-white/10 backdrop-blur-sm flex items-center justify-center mx-auto mb-6 shadow-lg">
-            <Truck className="h-8 w-8 text-secondary" />
+            <Truck className="h-8 w-8 text-emerald-100" />
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold mb-2">Track Your Order</h1>
-          <p className="text-white/70 mb-8 text-lg">Enter your order number to check the delivery status</p>
+          <p className="text-white/70 mb-8 text-lg">{isAuthenticated ? 'Enter your order number to check the delivery status' : 'Sign in to track your orders. For guest orders, please call our sales team.'}</p>
 
           {/* Large Search Form */}
           <div className="flex gap-3 max-w-xl mx-auto">
-            <div className="flex-1 relative">
+            <div className="flex-1 relative min-w-0">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-white/40" />
               <Input
-                placeholder="Enter order number (e.g., ORD-2024-001)"
+                placeholder="Enter order number (e.g., OH-20261225-12345)"
                 value={orderNumber}
                 onChange={(e) => setOrderNumber(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
@@ -138,7 +143,7 @@ export default function OrderTrackingPage() {
               ) : (
                 <>
                   <Search className="h-5 w-5 mr-2" />
-                  Track
+                  {isAuthenticated ? 'Track' : 'Sign in'}
                 </>
               )}
             </Button>
@@ -333,7 +338,7 @@ export default function OrderTrackingPage() {
             <Button
               variant="outline"
               className="w-full rounded-xl"
-              onClick={() => navigate('order-detail', { id: order.orderNumber })}
+              onClick={() => navigate('order-detail', { id: order.id })}
             >
               View Full Order Details <ArrowRight className="h-4 w-4 ml-2" />
             </Button>

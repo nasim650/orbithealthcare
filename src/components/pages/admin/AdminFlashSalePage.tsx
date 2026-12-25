@@ -37,7 +37,7 @@ export default function AdminFlashSalePage() {
   const [config, setConfig] = useState<FlashSaleConfig>({
     enabled: false,
     title: 'Flash Sale',
-    subtitle: 'Grab them before they\'re gone!',
+    subtitle: 'Selected laboratory products',
     endDate: new Date(Date.now() + 86400000).toISOString().slice(0, 16),
     productIds: []
   })
@@ -59,7 +59,7 @@ export default function AdminFlashSalePage() {
         const pRes = await fetch('/api/products?limit=1000')
         if (pRes.ok) {
           const pData = await pRes.json()
-          setProducts(extractItems(pData))
+          setProducts(extractItems<Product>(pData).filter(p => p.price > 0))
         }
 
         // Fetch current flash sale config

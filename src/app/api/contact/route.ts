@@ -6,6 +6,7 @@ import { validateContact, validationError } from '@/lib/validation'
 
 // Valid subject categories
 const SUBJECT_CATEGORIES = [
+  'Quotation Request',
   'General Inquiry',
   'Product Question',
   'Delivery Issue',
@@ -157,7 +158,7 @@ export async function POST(request: NextRequest) {
       {
         success: true,
         data: contactMessage,
-        message: 'Thank you for contacting us! We will get back to you within 24 hours.',
+        message: 'Thank you for contacting us!',
       },
       { status: 201 }
     )

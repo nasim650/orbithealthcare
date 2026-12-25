@@ -131,7 +131,7 @@ export async function GET(
     const userId = await getUserIdFromRequest(request)
 
     const order = await db.order.findUnique({
-      where: { id },
+      where: id.startsWith('OH-') ? { orderNumber: id } : { id },
       include: {
         items: {
           include: {
@@ -190,7 +190,7 @@ export async function GET(
       timeline,
       estimatedDelivery,
       trackingNumber: order.orderNumber,
-      carrier: 'Khati Khadyo Delivery',
+      carrier: 'Orbit Healthcare Delivery',
       shippedAt: getOrderStep(order.orderStatus) >= 3 ? order.updatedAt.toISOString() : null,
     }
 
@@ -442,7 +442,7 @@ export async function PUT(
       timeline,
       estimatedDelivery,
       trackingNumber: order.orderNumber,
-      carrier: 'Khati Khadyo Delivery',
+      carrier: 'Orbit Healthcare Delivery',
     }
 
     return NextResponse.json({

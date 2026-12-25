@@ -93,6 +93,7 @@ interface OrderData {
 }
 
 interface RecommendedProduct {
+  stock: number
   id: string
   name: string
   slug: string
@@ -266,11 +267,11 @@ function RecommendedProducts() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    fetch('/api/products?limit=4&featured=true')
+    fetch('/api/products?limit=4&isFeatured=true&inStock=true')
       .then((r) => r.json())
       .then((data) => {
         const items = extractItems<RecommendedProduct>(data)
-        setProducts(items.slice(0, 4))
+        setProducts(items.filter(p => p.price > 0 && p.stock > 0).slice(0, 4))
       })
       .catch(() => {})
       .finally(() => setLoading(false))
@@ -295,9 +296,9 @@ function RecommendedProducts() {
         productName: product.name,
         price: product.discountPrice ?? product.price,
         quantity: 1,
-        unit: product.unit || 'kg',
+        unit: product.unit || 'unit',
         image: product.image || '/placeholder.png',
-        stock: 999,
+        stock: product.stock,
       })
       toast.success(`${product.name} added to cart`)
     } catch {
@@ -549,7 +550,7 @@ export default function OrderConfirmationPage() {
                 <div className="flex justify-center mb-6">
                   <img
                     src={siteConfig.logo}
-                    alt="Khati Khadyo"
+                    alt="Orbit Healthcare"
                     className="h-10 w-auto object-contain"
                   />
                 </div>
@@ -613,7 +614,7 @@ export default function OrderConfirmationPage() {
                 <div className="flex justify-center mb-6">
                   <img
                     src={siteConfig.logo}
-                    alt="Khati Khadyo"
+                    alt="Orbit Healthcare"
                     className="h-10 w-auto object-contain"
                   />
                 </div>

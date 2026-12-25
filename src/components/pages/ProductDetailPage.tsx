@@ -3,6 +3,7 @@
 import { useEffect, useState, useMemo, useRef, useCallback } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import Image from 'next/image'
+import { orbit } from '@/lib/orbit'
 import { sanitizeHtml } from '@/lib/sanitize'
 import {
   Minus,
@@ -13,7 +14,6 @@ import {
   Star,
   Truck,
   ShieldCheck,
-  RefreshCw,
   ChevronRight,
   Compass,
   Copy,
@@ -31,19 +31,13 @@ import {
   X,
   ChevronLeft,
   ZoomIn,
-  Lock,
-  CreditCard,
   Eye,
   Play,
-  CalendarDays,
   FileText,
   ListChecks,
   MessageSquare,
   ArrowUp,
   Flame,
-  BoxSelect,
-  CircleDot,
-  RotateCcw,
   ImageOff,
 } from 'lucide-react'
 import { motion, AnimatePresence, useInView } from 'framer-motion'
@@ -56,7 +50,6 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Progress } from '@/components/ui/progress'
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbSeparator } from '@/components/ui/breadcrumb'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { Table, TableBody, TableRow, TableCell } from '@/components/ui/table'
@@ -236,7 +229,7 @@ function FullscreenViewer({
                     i === idx ? 'border-white ring-2 ring-white/30' : 'border-white/30 opacity-60 hover:opacity-90'
                   }`}
                 >
-                  <Image src={img.url} alt={img.alt || ''} fill className="object-cover" sizes="48px" />
+                  <Image src={img.url} alt={img.alt || ''} fill className="object-contain" sizes="48px" />
                 </button>
               ))}
             </div>
@@ -292,7 +285,6 @@ export default function ProductDetailPage() {
     isAuthenticated,
     user,
     siteConfig,
-    recentlyViewed,
   } = useAppStore()
 
   const [product, setProduct] = useState<ProductDetail | null>(null)
@@ -300,7 +292,6 @@ export default function ProductDetailPage() {
   const [alsoViewedProducts, setAlsoViewedProducts] = useState<RelatedProduct[]>([])
   const [frequentlyBoughtTogether, setFrequentlyBoughtTogether] = useState<RelatedProduct[]>([])
   const [selectedBundleItems, setSelectedBundleItems] = useState<Set<string>>(new Set())
-  const [recentlyViewedProducts, setRecentlyViewedProducts] = useState<RelatedProduct[]>([])
   const [reviews, setReviews] = useState<Review[]>([])
   const [loading, setLoading] = useState(true)
   const [selectedImage, setSelectedImage] = useState(0)
@@ -354,7 +345,7 @@ export default function ProductDetailPage() {
         fetch(`/api/reviews?productId=${productId}`).then((r) => r.json()).catch(() => []),
       ])
       return {
-        product: (productResponse?.data || productResponse) as ProductDetail | null,
+        product: (productResponse?.data || null) as ProductDetail | null,
         reviews: extractItems<Review>(reviewsData),
       }
     },
@@ -386,11 +377,9 @@ export default function ProductDetailPage() {
     if (!productData?.id) return
 
     // ── Cross-category recommendations ──
-    // "Customers Also Viewed" uses same-category products.
+    // "In the same category" uses same-category products.
     // "You May Also Like" surfaces products from OTHER categories so
-    // users can discover more (e.g. Rice & Grains → Spices / Lentils).
-    // When there aren't enough cross-category products, we fall back
-    // to filling the grid with same-category products.
+    // users can discover other equipment and supplies.
     const currentCatSlug = productData.category?.slug
     Promise.all([
       currentCatSlug
@@ -412,35 +401,26 @@ export default function ProductDetailPage() {
         )
         .catch(() => [] as RelatedProduct[]),
     ]).then(([sameCat, allActive]) => {
-      // "Customers Also Viewed" — same-category products.
-      if (sameCat.length > 0) {
-        setAlsoViewedProducts(sameCat.slice(0, 6))
-      }
+      // "In the same category" — same-category products.
+      setAlsoViewedProducts(sameCat.slice(0, 6))
 
       // "You May Also Like" — cross-category recommendations.
       // Filter OUT products in the same category as the current product.
       const crossCat = currentCatSlug
         ? allActive.filter((p) => p.category?.slug !== currentCatSlug)
         : allActive
-      const desired = 8
-      const result = [...crossCat.slice(0, desired)]
-      // Fall back to same-category products if cross-category is sparse.
-      if (result.length < desired) {
-        const filler = sameCat
-          .filter((p) => !result.some((r) => r.id === p.id))
-          .slice(0, desired - result.length)
-        result.push(...filler)
-      }
-      setRelatedProducts(result.slice(0, desired))
+      setRelatedProducts(crossCat.slice(0, 6))
     })
 
-    fetch(`/api/products?status=active&limit=4`)
+    setFrequentlyBoughtTogether([])
+    if (productData.price <= 0) return
+    fetch(`/api/products?status=active&inStock=true&limit=4`)
       .then((r) => r.json())
       .then((d) => {
         const prods = extractItems<RelatedProduct>(d).filter(
           (p) => p.id !== productData.id
         )
-        setFrequentlyBoughtTogether(prods.slice(0, 3))
+        setFrequentlyBoughtTogether(prods.filter(p => p.price > 0 && p.stock > 0).slice(0, 3))
       })
       .catch(() => {})
   }, [productQuery.data, productQuery.isError, addRecentlyViewed])
@@ -453,25 +433,6 @@ export default function ProductDetailPage() {
     }
   }, [product?.id])
 
-  // Fetch recently viewed products
-  useEffect(() => {
-    if (recentlyViewed.length === 0) return
-    const idsToFetch = recentlyViewed.filter((id) => id !== productId).slice(0, 8)
-    if (idsToFetch.length === 0) return
-
-    Promise.all(
-      idsToFetch.map((id) =>
-        fetch(`/api/products/${id}`)
-          .then((r) => r.json())
-          .then((d) => d?.data || d)
-          .catch(() => null)
-      )
-    ).then((results) => {
-      const valid = results.filter(Boolean) as RelatedProduct[]
-      setRecentlyViewedProducts(valid.filter((p) => p.id !== productId))
-    })
-  }, [recentlyViewed, productId])
-
   const ratingBreakdown = useMemo(() => {
     const breakdown = [0, 0, 0, 0, 0]
     reviews.forEach((r) => {
@@ -481,13 +442,6 @@ export default function ProductDetailPage() {
     })
     return breakdown
   }, [reviews])
-
-  // Estimated delivery date - must be before early returns
-  const estimatedDelivery = useMemo(() => {
-    const date = new Date()
-    date.setDate(date.getDate() + 3)
-    return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
-  }, [])
 
   // Zoom handler - must be before early returns
   const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
@@ -606,18 +560,17 @@ export default function ProductDetailPage() {
     ? Math.round(((product.price - product.discountPrice!) / product.price) * 100)
     : 0
   const savingsAmount = hasDiscount ? (product.price - product.discountPrice!) : 0
-  const inStock = product.stock > 0
-  const lowStock = inStock && product.stock <= 10
+  const quoteOnly = product.price <= 0 || effectivePrice <= 0
+  const inStock = !quoteOnly && product.stock > 0
+  const lowStock = inStock && product.stock <= 3
   const avgRating = reviews.length > 0
     ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length
     : 0
-  const freeShippingThreshold = siteConfig?.freeShippingThreshold || 1500
-  const shippingCharge = siteConfig?.shippingCharge || 60
+  const freeShippingThreshold = siteConfig?.freeShippingThreshold || 500
   const cartTotal = effectivePrice * quantity
-  const freeShippingProgress = Math.min(100, (cartTotal / freeShippingThreshold) * 100)
   const isFreeShipping = cartTotal >= freeShippingThreshold
 
-  // ── Frequently Bought Together selection ──
+  // ── Other available products selection ──
   // Current product is always selected and cannot be toggled off.
   const toggleBundleItem = (id: string) => {
     if (!product || id === product.id) return
@@ -652,7 +605,7 @@ export default function ProductDetailPage() {
   const builtInSpecs: Array<{ key: string; value: string }> = []
   if (product.origin) builtInSpecs.push({ key: 'Origin', value: product.origin })
   if (product.qualityNote) builtInSpecs.push({ key: 'Quality Note', value: product.qualityNote })
-  if (product.ingredients) builtInSpecs.push({ key: 'Ingredients', value: product.ingredients })
+  if (product.ingredients) builtInSpecs.push({ key: 'Contents', value: product.ingredients })
   if (product.storageInstruction) builtInSpecs.push({ key: 'Storage', value: product.storageInstruction })
   if (product.deliveryNote) builtInSpecs.push({ key: 'Delivery', value: product.deliveryNote })
 
@@ -662,7 +615,7 @@ export default function ProductDetailPage() {
   let tags: string[] = []
   try {
     if (product.tags) {
-      const parsed = JSON.parse(product.tags)
+      const parsed = product.tags.startsWith('[') ? JSON.parse(product.tags) : product.tags
       tags = Array.isArray(parsed) ? parsed : typeof parsed === 'string' ? parsed.split(',').map((t: string) => t.trim()) : []
     }
   } catch { /* ignore */ }
@@ -775,8 +728,8 @@ export default function ProductDetailPage() {
   }
 
   const handleShare = (platform: string) => {
-    const url = typeof window !== 'undefined' ? window.location.href : ''
-    const text = `Check out ${product.name} on Khati Khadyo!`
+    const url = window.location.origin + '/?product=' + encodeURIComponent(product.id)
+    const text = `Check out ${product.name} on Orbit Healthcare!`
 
     if (platform === 'whatsapp') {
       window.open(`https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`)
@@ -885,7 +838,7 @@ export default function ProductDetailPage() {
                       aria-label={`View image ${idx + 1}`}
                       aria-current={idx === selectedImage ? 'true' : undefined}
                     >
-                      <Image src={img.url} alt={img.alt || product.name} fill className="object-cover" sizes="80px" />
+                      <Image src={img.url} alt={img.alt || product.name} fill className="object-contain" sizes="80px" />
                       {idx === selectedImage && !showVideo && (
                         <div className="absolute inset-0 bg-emerald-500/10" />
                       )}
@@ -945,7 +898,7 @@ export default function ProductDetailPage() {
                             src={imageUrl}
                             alt={product.name}
                             fill
-                            className="object-cover transition-transform duration-300 ease-out"
+                            className="object-contain transition-transform duration-300 ease-out"
                             style={{
                               transformOrigin: `${zoomPosition.x}% ${zoomPosition.y}%`,
                               transform: isZooming ? 'scale(2)' : 'scale(1)',
@@ -1104,7 +1057,7 @@ export default function ProductDetailPage() {
                         aria-label={`View image ${idx + 1}`}
                         aria-current={idx === selectedImage ? 'true' : undefined}
                       >
-                        <Image src={img.url} alt={img.alt || product.name} fill className="object-cover" sizes="80px" />
+                        <Image src={img.url} alt={img.alt || product.name} fill className="object-contain" sizes="80px" />
                         {idx === selectedImage && !showVideo && (
                           <div className="absolute inset-0 bg-emerald-500/10" />
                         )}
@@ -1174,7 +1127,7 @@ export default function ProductDetailPage() {
               </div>
             </AnimatedSection>
 
-            {/* Rating - Clickable to scroll to reviews */}
+            {/* Customer ratings */}
             <AnimatedSection delay={0.1}>
               {reviews.length > 0 ? (
                 <button
@@ -1206,6 +1159,18 @@ export default function ProductDetailPage() {
               )}
             </AnimatedSection>
 
+            {quoteOnly ? (
+              <div className="space-y-5">
+                <div className="bg-teal-50 border border-teal-100 rounded-xl p-5">
+                  <h2 className="font-semibold text-xl text-primary">Price on request</h2>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">Contact our sales team for current availability, specifications and delivery options.</p>
+                  <div className="flex flex-wrap gap-3 mt-5">
+                    <button className="orbit-button" onClick={() => navigate('contact', { product: product.name, quote: true })}>Request a quote <ArrowRight size={17} /></button>
+                    <a className="orbit-button secondary" href={'tel:' + (siteConfig?.phone || orbit.phone)}>{siteConfig?.phone || orbit.phone}</a>
+                  </div>
+                </div>
+              </div>
+            ) : <>
             {/* ── Enhanced Price Section ── */}
             <AnimatedSection delay={0.15}>
               <div className="relative bg-gradient-to-r from-emerald-50 via-emerald-50/80 to-amber-50/50 dark:from-emerald-950/20 dark:via-emerald-950/10 dark:to-amber-950/10 -mx-4 px-4 py-5 rounded-xl border border-emerald-200/60 dark:border-emerald-900/30 overflow-hidden">
@@ -1302,7 +1267,7 @@ export default function ProductDetailPage() {
                     </div>
                     {lowStock && (
                       <p className="text-xs text-orange-600 dark:text-orange-400 font-medium">
-                        🔥 Selling fast! Only {product.stock} left
+                        {product.stock} available
                       </p>
                     )}
                   </div>
@@ -1392,25 +1357,6 @@ export default function ProductDetailPage() {
                       </motion.div>
                     </div>
 
-                    {/* Compact Trust Badges — below Add to Cart + Buy Now */}
-                    <div className="grid grid-cols-3 gap-2 pt-1">
-                      {[
-                        { icon: ShieldCheck, label: '100% Authentic', color: 'emerald' },
-                        { icon: Truck, label: 'Fast Delivery', color: 'amber' },
-                        { icon: RotateCcw, label: 'Easy Returns', color: 'emerald' },
-                      ].map(({ icon: Icon, label, color }, idx) => (
-                        <motion.div
-                          key={label}
-                          className="flex flex-col items-center gap-1 p-2.5 rounded-lg bg-muted/40 border border-border/50 text-center hover:border-emerald-200 dark:hover:border-emerald-800 transition-colors"
-                          initial={{ opacity: 0, y: 5 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: 0.3 + idx * 0.05 }}
-                        >
-                          <Icon className={`h-4 w-4 ${color === 'emerald' ? 'text-emerald-600' : 'text-amber-600'}`} />
-                          <span className="text-[10px] font-semibold leading-tight">{label}</span>
-                        </motion.div>
-                      ))}
-                    </div>
                   </div>
                 ) : (
                   <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-center">
@@ -1421,6 +1367,7 @@ export default function ProductDetailPage() {
               </div>
             </AnimatedSection>
 
+            </>}
             {/* Action Buttons Row */}
             <AnimatedSection delay={0.3}>
               <div className="flex gap-2">
@@ -1451,119 +1398,6 @@ export default function ProductDetailPage() {
                   <span className="hidden sm:inline">{copied ? 'Copied!' : 'Share'}</span>
                 </Button>
               </div>
-            </AnimatedSection>
-
-            {/* Estimated Delivery */}
-            <AnimatedSection delay={0.32}>
-              <Card className="border shadow-sm hover:shadow-md transition-shadow">
-                <CardContent className="p-4">
-                  <div className="flex items-center gap-3">
-                    <div className="h-10 w-10 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center flex-shrink-0">
-                      <CalendarDays className="h-5 w-5 text-emerald-600" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold">Estimated Delivery</p>
-                      <p className="text-xs text-muted-foreground">Order by today, get by <span className="font-semibold text-emerald-600">{estimatedDelivery}</span></p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </AnimatedSection>
-
-            {/* Free Shipping Threshold */}
-            <AnimatedSection delay={0.34}>
-              <Card className="border shadow-sm hover:shadow-md transition-shadow">
-                <CardContent className="p-4">
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <Truck className="h-4 w-4 text-emerald-600" />
-                        <span className="text-sm font-medium">
-                          {isFreeShipping ? '🎉 Free Shipping!' : `Add ৳${(freeShippingThreshold - cartTotal).toLocaleString()} more for free shipping`}
-                        </span>
-                      </div>
-                      <span className="text-xs text-muted-foreground">৳{freeShippingThreshold.toLocaleString()}</span>
-                    </div>
-                    <Progress
-                      value={freeShippingProgress}
-                      className="h-2 [&>div]:bg-gradient-to-r [&>div]:from-emerald-400 [&>div]:to-emerald-600"
-                    />
-                    {!isFreeShipping && (
-                      <p className="text-xs text-muted-foreground">
-                        Shipping: ৳{shippingCharge} • Free on orders ৳{freeShippingThreshold.toLocaleString()}+
-                      </p>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            </AnimatedSection>
-
-            {/* ── Trust Badges ── */}
-            <AnimatedSection delay={0.36}>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                {[
-                  { icon: ShieldCheck, label: '100% Authentic', subtitle: 'Genuine Products', color: 'emerald' },
-                  { icon: Truck, label: `Free Delivery`, subtitle: `Over ৳${freeShippingThreshold.toLocaleString()}`, color: 'amber' },
-                  { icon: RefreshCw, label: 'Easy Returns', subtitle: `${siteConfig?.returnWindowDays || 7}-Day Policy`, color: 'emerald' },
-                  { icon: Lock, label: 'Secure Payment', subtitle: 'SSL Encrypted', color: 'amber' },
-                ].map(({ icon: Icon, label, subtitle, color }, idx) => (
-                  <motion.div
-                    key={label}
-                    className="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-muted/30 border border-border/50 text-center group hover:shadow-md hover:border-emerald-200 dark:hover:border-emerald-800 transition-all duration-300"
-                    whileHover={{ y: -2 }}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.4 + idx * 0.05 }}
-                  >
-                    <div className={`h-9 w-9 rounded-full flex items-center justify-center transition-transform group-hover:scale-110 ${
-                      color === 'emerald' ? 'bg-emerald-100 dark:bg-emerald-900/30' : 'bg-amber-100 dark:bg-amber-900/30'
-                    }`}>
-                      <Icon className={`h-4 w-4 ${
-                        color === 'emerald' ? 'text-emerald-600' : 'text-amber-600'
-                      }`} />
-                    </div>
-                    <span className="text-xs font-semibold leading-tight">{label}</span>
-                    <span className="text-[10px] text-muted-foreground leading-tight">{subtitle}</span>
-                  </motion.div>
-                ))}
-              </div>
-            </AnimatedSection>
-
-            {/* Delivery Info Card */}
-            <AnimatedSection delay={0.38}>
-              <Card className="border shadow-sm overflow-hidden hover:shadow-md transition-shadow">
-                <CardContent className="p-0">
-                  <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x">
-                    <div className="flex items-center gap-3 p-4 hover:bg-muted/30 transition-colors">
-                      <div className="h-10 w-10 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center flex-shrink-0">
-                        <Truck className="h-5 w-5 text-emerald-600" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-semibold">Free Shipping</p>
-                        <p className="text-xs text-muted-foreground">Orders over ৳{freeShippingThreshold.toLocaleString()}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-3 p-4 hover:bg-muted/30 transition-colors">
-                      <div className="h-10 w-10 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center flex-shrink-0">
-                        <ShieldCheck className="h-5 w-5 text-amber-600" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-semibold">Quality Guaranteed</p>
-                        <p className="text-xs text-muted-foreground">100% authentic products</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-3 p-4 hover:bg-muted/30 transition-colors">
-                      <div className="h-10 w-10 rounded-full bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center flex-shrink-0">
-                        <RefreshCw className="h-5 w-5 text-emerald-600" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-semibold">Easy Returns</p>
-                        <p className="text-xs text-muted-foreground">{siteConfig?.returnWindowDays || 7}-day return policy</p>
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
             </AnimatedSection>
 
             {/* Share Buttons */}
@@ -1597,14 +1431,14 @@ export default function ProductDetailPage() {
         {/* ══════════════════════════════════════════════════════════════════════
             FREQUENTLY BOUGHT TOGETHER
         ══════════════════════════════════════════════════════════════════════ */}
-        {frequentlyBoughtTogether.length > 0 && (
+        {inStock && frequentlyBoughtTogether.length > 0 && (
           <AnimatedSection className="mt-12">
             <section>
               <div className="flex items-center gap-2 mb-6">
                 <div className="h-8 w-8 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
                   <Users className="h-4 w-4 text-emerald-600" />
                 </div>
-                <h2 className="text-xl md:text-2xl font-bold">Frequently Bought Together</h2>
+                <h2 className="text-xl md:text-2xl font-bold">Other available products</h2>
               </div>
               <Card className="shadow-sm hover:shadow-md transition-shadow">
                 <CardContent className="p-5">
@@ -1631,7 +1465,7 @@ export default function ProductDetailPage() {
                               src={images[0]?.url || '/placeholder.png'}
                               alt={product.name}
                               fill
-                              className="object-cover"
+                              className="object-contain"
                               sizes="64px"
                             />
                           </div>
@@ -1680,7 +1514,7 @@ export default function ProductDetailPage() {
                               </div>
                               <div className="relative h-16 w-16 mx-auto rounded-lg overflow-hidden bg-muted/30">
                                 {pImage ? (
-                                  <Image src={pImage} alt={p.name} fill className="object-cover" sizes="64px" />
+                                  <Image src={pImage} alt={p.name} fill className="object-contain" sizes="64px" />
                                 ) : (
                                   <div className="flex items-center justify-center h-full">
                                     <Package className="h-6 w-6 text-muted-foreground/30" />
@@ -1773,7 +1607,7 @@ export default function ProductDetailPage() {
                         <div className="h-6 w-6 rounded bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
                           <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
                         </div>
-                        Ingredients
+                        Contents and accessories
                       </h3>
                       <p className="text-sm text-muted-foreground">{product.ingredients}</p>
                     </div>
@@ -1985,53 +1819,10 @@ export default function ProductDetailPage() {
 
               <TabsContent value="delivery" className="mt-6">
                 <div className="max-w-2xl space-y-4">
-                  <div className="flex gap-4 p-5 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/30 hover:shadow-sm transition-shadow">
-                    <div className="h-10 w-10 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center flex-shrink-0">
-                      <Truck className="h-5 w-5 text-emerald-600" />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold">Delivery Information</h3>
-                      <p className="text-sm text-muted-foreground mt-1">
-                        {product.deliveryNote || 'We deliver across Bangladesh. Standard delivery takes 2-5 business days depending on your location.'}
-                      </p>
-                      <div className="mt-2 space-y-1">
-                        <p className="text-sm"><span className="text-muted-foreground">Shipping charge:</span> <span className="font-medium">৳{shippingCharge}</span></p>
-                        <p className="text-sm"><span className="text-muted-foreground">Free shipping on orders over:</span> <span className="font-medium text-emerald-600">৳{freeShippingThreshold.toLocaleString()}</span></p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex gap-4 p-5 rounded-xl bg-amber-50/50 dark:bg-amber-950/20 border border-amber-100 dark:border-amber-900/30 hover:shadow-sm transition-shadow">
-                    <div className="h-10 w-10 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center flex-shrink-0">
-                      <RefreshCw className="h-5 w-5 text-amber-600" />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold">Return & Refund Policy</h3>
-                      <p className="text-sm text-muted-foreground mt-1">
-                        We offer a {siteConfig?.returnWindowDays || 7}-day hassle-free return policy. If you are not satisfied with the product quality, you can initiate a return within {siteConfig?.returnWindowDays || 7} days of delivery.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex gap-4 p-5 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/30 hover:shadow-sm transition-shadow">
-                    <div className="h-10 w-10 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center flex-shrink-0">
-                      <ShieldCheck className="h-5 w-5 text-emerald-600" />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold">Quality Guarantee</h3>
-                      <p className="text-sm text-muted-foreground mt-1">
-                        All our products are 100% authentic and sourced directly from trusted suppliers. We ensure the highest quality standards for every product we deliver.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex gap-4 p-5 rounded-xl bg-muted/30 border hover:shadow-sm transition-shadow">
-                    <div className="h-10 w-10 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center flex-shrink-0">
-                      <CreditCard className="h-5 w-5 text-amber-600" />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold">Secure Payment</h3>
-                      <p className="text-sm text-muted-foreground mt-1">
-                        All transactions are secured with SSL encryption. We support Cash on Delivery and online payment via SSLCommerz (bKash, Nagad, Rocket, Visa, Mastercard & more).
-                      </p>
-                    </div>
+                  <p>{product.deliveryNote || 'Delivery options and installation requirements depend on the equipment and your location. Ask us to include these details in your quotation.'}</p>
+                  <div className="flex flex-wrap gap-4 text-primary underline">
+                    <button onClick={() => navigate('delivery-policy')}>Delivery and installation</button>
+                    <button onClick={() => navigate('return-policy')}>Returns and service</button>
                   </div>
                 </div>
               </TabsContent>
@@ -2050,7 +1841,7 @@ export default function ProductDetailPage() {
                   <div className="h-8 w-8 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
                     <Eye className="h-4 w-4 text-emerald-600" />
                   </div>
-                  <h2 className="text-xl md:text-2xl font-bold">Customers Also Viewed</h2>
+                  <h2 className="text-xl md:text-2xl font-bold">In the same category</h2>
                 </div>
                 <Button variant="ghost" size="sm" className="text-emerald-600 hover:text-emerald-700 rounded-full" onClick={() => navigate('products', { category: product.category?.slug })}>
                   View All <ArrowRight className="h-4 w-4 ml-1" />
@@ -2076,9 +1867,7 @@ export default function ProductDetailPage() {
 
         {/* ══════════════════════════════════════════════════════════════════════
             YOU MAY ALSO LIKE (Cross-Category Recommendations)
-            Surfaces products from OTHER categories than the current product
-            so users can discover more of the catalog. Falls back to
-            same-category products when cross-category stock is sparse.
+            Surfaces products from OTHER categories than the current product.
         ══════════════════════════════════════════════════════════════════════ */}
         {relatedProducts.length > 0 && (
           <AnimatedSection className="py-10 md:py-14 bg-muted/20 -mx-4 px-4 sm:rounded-2xl">

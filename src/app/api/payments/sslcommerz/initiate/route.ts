@@ -72,9 +72,9 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const transactionId = order.payment?.transactionId?.startsWith(`KK-${order.orderNumber}`)
+    const transactionId = order.payment?.transactionId?.startsWith(`OH-${order.orderNumber}`)
       ? order.payment.transactionId
-      : `KK-${order.orderNumber}-${Date.now()}`
+      : `OH-${order.orderNumber}-${Date.now()}`
 
     const response = await createSSLCommerzSession({
       request,

@@ -24,6 +24,7 @@ interface SuggestedProduct {
   unit: string
   stock: number
   image?: string
+  images?: { url: string }[]
   category?: { name: string }
 }
 
@@ -68,7 +69,7 @@ export default function CartSidebar() {
   const [suggestedProducts, setSuggestedProducts] = useState<SuggestedProduct[]>([])
   const [suggestedLoading, setSuggestedLoading] = useState(false)
 
-  const freeShippingThreshold = safeNum(siteConfig?.freeShippingThreshold, 1500)
+  const freeShippingThreshold = safeNum(siteConfig?.freeShippingThreshold, 500)
   const shippingCharge = safeNum(siteConfig?.shippingCharge, 60)
   const currentSubtotal = safeNum(subtotal(), 0)
   const itemCount = safeNum(totalItems(), 0)
@@ -111,13 +112,13 @@ export default function CartSidebar() {
     if (!referenceProductId) return
 
     setSuggestedLoading(true)
-    fetch(`/api/recommendations?productId=${referenceProductId}&limit=4`)
+    fetch('/api/products?inStock=true&limit=8')
       .then((r) => r.json())
       .then((data) => {
-        const products = (data?.data || []).filter(
+        const products = (data?.data?.data || []).filter(
           (p: SuggestedProduct) => !cartProductIds.includes(p.id)
         )
-        setSuggestedProducts(products.slice(0, 3))
+        setSuggestedProducts(products.filter(p => p.price > 0 && p.stock > 0).slice(0, 3))
       })
       .catch(() => setSuggestedProducts([]))
       .finally(() => setSuggestedLoading(false))
@@ -202,7 +203,7 @@ export default function CartSidebar() {
         discountPrice: product.discountPrice,
         quantity: 1,
         unit: product.unit,
-        image: product.image || '/placeholder.png',
+        image: product.images?.[0]?.url || product.image || '/placeholder.png',
         stock: product.stock,
       })
       toast.success(`${product.name} added to cart`)
@@ -279,7 +280,7 @@ export default function CartSidebar() {
             <div className="text-center space-y-2">
               <h3 className="font-semibold text-lg">Your cart is empty</h3>
               <p className="text-muted-foreground text-sm max-w-[240px]">
-                Looks like you haven&apos;t added any authentic Bangladeshi products yet!
+                Browse laboratory equipment and supplies or request a quotation.
               </p>
             </div>
             <Button
@@ -626,7 +627,7 @@ export default function CartSidebar() {
                       >
                         <div className="h-10 w-10 rounded-md bg-muted/30 overflow-hidden relative shrink-0">
                           <Image
-                            src={product.image || '/placeholder.png'}
+                            src={product.images?.[0]?.url || product.image || '/placeholder.png'}
                             alt={product.name}
                             fill
                             className="object-cover"

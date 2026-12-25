@@ -1,5 +1,8 @@
 'use client'
 
+import { useAppStore } from '@/lib/store'
+import { orbit } from '@/lib/orbit'
+
 import React, { useEffect, useState, useCallback } from 'react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -108,21 +111,21 @@ interface ApiKeyEntry {
 }
 
 const defaultConfig: SiteConfig = {
-  siteName: 'Khati Khadyo',
-  tagline: 'Authentic Bangladeshi Food Products',
-  description: '',
-  logo: '',
-  favicon: '',
-  primaryColor: '#2D6A4F',
-  secondaryColor: '#B8860B',
-  accentColor: '#D4A574',
+  siteName: 'Orbit Healthcare',
+  tagline: 'Laboratory Equipment & Reagents',
+  description: orbit.description,
+  logo: orbit.logo,
+  favicon: '/favicon.png',
+  primaryColor: '#007960',
+  secondaryColor: '#113c3b',
+  accentColor: '#e4f6f1',
   currency: 'BDT',
   currencySymbol: '৳',
-  phone: '',
+  phone: orbit.phone,
   email: '',
-  address: '',
+  address: orbit.address,
   socialLinks: { facebook: '', instagram: '', twitter: '', youtube: '' },
-  freeShippingThreshold: 1500,
+  freeShippingThreshold: 500,
   shippingCharge: 60,
   taxRate: 0,
   enableCod: true,
@@ -155,13 +158,13 @@ const defaultConfig: SiteConfig = {
   autoBackup: false,
   backupFrequency: 'weekly',
   // ── Homepage business settings (Round 3E) ──
-  announcementEnabled: true,
-  announcementText: 'Selected items at special prices',
+  announcementEnabled: false,
+  announcementText: 'Contact our sales team for quotations',
   freeDeliveryEnabled: true,
-  freeDeliveryMinAmount: 1500,
-  freeDeliveryMessage: 'Free Delivery on Orders Above ৳1,500',
+  freeDeliveryMinAmount: 500,
+  freeDeliveryMessage: 'Free Delivery on Orders Above ৳500',
 
-  homepagePromoText: '100% Authentic Bangladeshi Products',
+  homepagePromoText: 'Laboratory equipment and reagents',
 }
 
 interface FormErrors {
@@ -174,10 +177,7 @@ export default function AdminSettingsPage() {
   const [saving, setSaving] = useState(false)
   const [activeTab, setActiveTab] = useState('general')
   const [errors, setErrors] = useState<FormErrors>({})
-  const [apiKeys, setApiKeys] = useState<ApiKeyEntry[]>([
-    { id: '1', name: 'Production API Key', key: 'kk_prod_a1b2c3d4e5f6', createdAt: '2024-01-15', lastUsed: '2024-12-01' },
-    { id: '2', name: 'Staging API Key', key: 'kk_stg_x9y8z7w6v5u4', createdAt: '2024-03-20', lastUsed: '2024-11-28' },
-  ])
+  const [apiKeys, setApiKeys] = useState<ApiKeyEntry[]>([])
   const [showPassword, setShowPassword] = useState(false)
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
@@ -199,38 +199,38 @@ export default function AdminSettingsPage() {
         }
         setConfig({
           ...defaultConfig,
-          siteName: mapped.siteName || defaultConfig.siteName,
+          siteName: mapped.site_name || defaultConfig.siteName,
           tagline: mapped.tagline || defaultConfig.tagline,
           description: mapped.description || defaultConfig.description,
           logo: mapped.logo || defaultConfig.logo,
           favicon: mapped.favicon || defaultConfig.favicon,
-          primaryColor: mapped.primaryColor || defaultConfig.primaryColor,
-          secondaryColor: mapped.secondaryColor || defaultConfig.secondaryColor,
-          accentColor: mapped.accentColor || defaultConfig.accentColor,
+          primaryColor: mapped.primary_color || defaultConfig.primaryColor,
+          secondaryColor: mapped.secondary_color || defaultConfig.secondaryColor,
+          accentColor: mapped.accent_color || defaultConfig.accentColor,
           currency: mapped.currency || defaultConfig.currency,
-          currencySymbol: mapped.currencySymbol || defaultConfig.currencySymbol,
+          currencySymbol: mapped.currency_symbol || defaultConfig.currencySymbol,
           phone: mapped.phone || defaultConfig.phone,
           email: mapped.email || defaultConfig.email,
           address: mapped.address || defaultConfig.address,
           whatsapp: mapped.whatsapp || defaultConfig.whatsapp,
-          freeShippingThreshold: Number(mapped.freeShippingThreshold) || defaultConfig.freeShippingThreshold,
-          shippingCharge: Number(mapped.shippingCharge) || defaultConfig.shippingCharge,
+          freeShippingThreshold: Number(mapped.free_delivery_min) || defaultConfig.freeShippingThreshold,
+          shippingCharge: Number(mapped.delivery_charge) || defaultConfig.shippingCharge,
           taxRate: Number(mapped.taxRate) || defaultConfig.taxRate,
-          enableCod: mapped.enableCod === 'true' || defaultConfig.enableCod,
+          enableCod: mapped.cod_enabled === undefined ? defaultConfig.enableCod : mapped.cod_enabled === 'true',
           enableOnlinePayment: mapped.enableOnlinePayment === 'true' || defaultConfig.enableOnlinePayment,
           minOrderAmount: Number(mapped.minOrderAmount) || defaultConfig.minOrderAmount,
           returnWindowDays: Number(mapped.returnWindowDays) || defaultConfig.returnWindowDays,
-          maintenanceMode: mapped.maintenanceMode === 'true' || defaultConfig.maintenanceMode,
-          metaTitle: mapped.metaTitle || defaultConfig.metaTitle,
-          metaDescription: mapped.metaDescription || defaultConfig.metaDescription,
-          metaKeywords: mapped.metaKeywords || defaultConfig.metaKeywords,
-          googleAnalytics: mapped.googleAnalytics || defaultConfig.googleAnalytics,
-          footerText: mapped.footerText || defaultConfig.footerText,
+          maintenanceMode: mapped.maintenance_mode === 'true' || defaultConfig.maintenanceMode,
+          metaTitle: mapped.default_meta_title || defaultConfig.metaTitle,
+          metaDescription: mapped.default_meta_description || defaultConfig.metaDescription,
+          metaKeywords: mapped.default_meta_keywords || defaultConfig.metaKeywords,
+          googleAnalytics: mapped.google_analytics_id || defaultConfig.googleAnalytics,
+          footerText: mapped.footer_text || defaultConfig.footerText,
           socialLinks: {
-            facebook: mapped['socialLinks.facebook'] || '',
-            instagram: mapped['socialLinks.instagram'] || '',
-            twitter: mapped['socialLinks.twitter'] || '',
-            youtube: mapped['socialLinks.youtube'] || '',
+            facebook: mapped['facebook'] || '',
+            instagram: mapped['instagram'] || '',
+            twitter: mapped['twitter'] || '',
+            youtube: mapped['youtube'] || '',
           },
           emailNotifications: mapped.emailNotifications === undefined ? defaultConfig.emailNotifications : mapped.emailNotifications === 'true',
           smsNotifications: mapped.smsNotifications === undefined ? defaultConfig.smsNotifications : mapped.smsNotifications === 'true',
@@ -271,8 +271,7 @@ export default function AdminSettingsPage() {
   function validateConfig(): boolean {
     const newErrors: FormErrors = {}
     if (!config.siteName.trim()) newErrors.siteName = 'Site name is required'
-    if (!config.email.trim()) newErrors.email = 'Email is required'
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(config.email)) newErrors.email = 'Invalid email format'
+    if (config.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(config.email)) newErrors.email = 'Invalid email format'
     if (config.shippingCharge < 0) newErrors.shippingCharge = 'Shipping charge cannot be negative'
     if (config.freeShippingThreshold < 0) newErrors.freeShippingThreshold = 'Free shipping threshold cannot be negative'
     if (config.taxRate < 0 || config.taxRate > 100) newErrors.taxRate = 'Tax rate must be between 0-100'
@@ -290,37 +289,37 @@ export default function AdminSettingsPage() {
     try {
       // Save each config key as individual upsert
       const entries: Array<{ key: string; value: string; type: string; group: string; label?: string }> = [
-        { key: 'siteName', value: config.siteName, type: 'text', group: 'general', label: 'Site Name' },
+        { key: 'site_name', value: config.siteName, type: 'text', group: 'general', label: 'Site Name' },
         { key: 'tagline', value: config.tagline, type: 'text', group: 'general', label: 'Tagline' },
         { key: 'description', value: config.description, type: 'text', group: 'general', label: 'Description' },
         { key: 'logo', value: config.logo, type: 'image', group: 'general', label: 'Logo' },
         { key: 'favicon', value: config.favicon, type: 'image', group: 'general', label: 'Favicon' },
-        { key: 'footerText', value: config.footerText || '', type: 'text', group: 'general', label: 'Footer Text' },
-        { key: 'maintenanceMode', value: String(config.maintenanceMode), type: 'boolean', group: 'general', label: 'Maintenance Mode' },
+        { key: 'footer_text', value: config.footerText || '', type: 'text', group: 'general', label: 'Footer Text' },
+        { key: 'maintenance_mode', value: String(config.maintenanceMode), type: 'boolean', group: 'general', label: 'Maintenance Mode' },
         { key: 'phone', value: config.phone, type: 'text', group: 'contact', label: 'Phone' },
         { key: 'email', value: config.email, type: 'text', group: 'contact', label: 'Email' },
         { key: 'address', value: config.address, type: 'text', group: 'contact', label: 'Address' },
         { key: 'whatsapp', value: config.whatsapp || '', type: 'text', group: 'contact', label: 'WhatsApp' },
-        { key: 'socialLinks.facebook', value: config.socialLinks.facebook || '', type: 'text', group: 'social', label: 'Facebook' },
-        { key: 'socialLinks.instagram', value: config.socialLinks.instagram || '', type: 'text', group: 'social', label: 'Instagram' },
-        { key: 'socialLinks.twitter', value: config.socialLinks.twitter || '', type: 'text', group: 'social', label: 'Twitter' },
-        { key: 'socialLinks.youtube', value: config.socialLinks.youtube || '', type: 'text', group: 'social', label: 'YouTube' },
-        { key: 'metaTitle', value: config.metaTitle || '', type: 'text', group: 'seo', label: 'Meta Title' },
-        { key: 'metaDescription', value: config.metaDescription || '', type: 'text', group: 'seo', label: 'Meta Description' },
-        { key: 'metaKeywords', value: config.metaKeywords || '', type: 'text', group: 'seo', label: 'Meta Keywords' },
-        { key: 'googleAnalytics', value: config.googleAnalytics || '', type: 'text', group: 'seo', label: 'Google Analytics' },
-        { key: 'enableCod', value: String(config.enableCod), type: 'boolean', group: 'payment', label: 'COD' },
+        { key: 'facebook', value: config.socialLinks.facebook || '', type: 'text', group: 'social', label: 'Facebook' },
+        { key: 'instagram', value: config.socialLinks.instagram || '', type: 'text', group: 'social', label: 'Instagram' },
+        { key: 'twitter', value: config.socialLinks.twitter || '', type: 'text', group: 'social', label: 'Twitter' },
+        { key: 'youtube', value: config.socialLinks.youtube || '', type: 'text', group: 'social', label: 'YouTube' },
+        { key: 'default_meta_title', value: config.metaTitle || '', type: 'text', group: 'seo', label: 'Meta Title' },
+        { key: 'default_meta_description', value: config.metaDescription || '', type: 'text', group: 'seo', label: 'Meta Description' },
+        { key: 'default_meta_keywords', value: config.metaKeywords || '', type: 'text', group: 'seo', label: 'Meta Keywords' },
+        { key: 'google_analytics_id', value: config.googleAnalytics || '', type: 'text', group: 'seo', label: 'Google Analytics' },
+        { key: 'cod_enabled', value: String(config.enableCod), type: 'boolean', group: 'payment', label: 'COD' },
         { key: 'enableOnlinePayment', value: String(config.enableOnlinePayment), type: 'boolean', group: 'payment', label: 'Online Payment' },
-        { key: 'shippingCharge', value: String(config.shippingCharge), type: 'number', group: 'payment', label: 'Shipping Charge' },
-        { key: 'freeShippingThreshold', value: String(config.freeShippingThreshold), type: 'number', group: 'payment', label: 'Free Shipping Threshold' },
+        { key: 'delivery_charge', value: String(config.shippingCharge), type: 'number', group: 'payment', label: 'Shipping Charge' },
+        { key: 'free_delivery_min', value: String(config.freeShippingThreshold), type: 'number', group: 'payment', label: 'Free Shipping Threshold' },
         { key: 'minOrderAmount', value: String(config.minOrderAmount), type: 'number', group: 'payment', label: 'Min Order Amount' },
         { key: 'returnWindowDays', value: String(config.returnWindowDays), type: 'number', group: 'payment', label: 'Return Window' },
         { key: 'taxRate', value: String(config.taxRate), type: 'number', group: 'payment', label: 'Tax Rate' },
-        { key: 'primaryColor', value: config.primaryColor, type: 'text', group: 'appearance', label: 'Primary Color' },
-        { key: 'secondaryColor', value: config.secondaryColor, type: 'text', group: 'appearance', label: 'Secondary Color' },
-        { key: 'accentColor', value: config.accentColor, type: 'text', group: 'appearance', label: 'Accent Color' },
+        { key: 'primary_color', value: config.primaryColor, type: 'text', group: 'appearance', label: 'Primary Color' },
+        { key: 'secondary_color', value: config.secondaryColor, type: 'text', group: 'appearance', label: 'Secondary Color' },
+        { key: 'accent_color', value: config.accentColor, type: 'text', group: 'appearance', label: 'Accent Color' },
         { key: 'currency', value: config.currency, type: 'text', group: 'general', label: 'Currency' },
-        { key: 'currencySymbol', value: config.currencySymbol, type: 'text', group: 'general', label: 'Currency Symbol' },
+        { key: 'currency_symbol', value: config.currencySymbol, type: 'text', group: 'general', label: 'Currency Symbol' },
         // Notification settings
         { key: 'emailNotifications', value: String(config.emailNotifications ?? true), type: 'boolean', group: 'notifications', label: 'Email Notifications' },
         { key: 'smsNotifications', value: String(config.smsNotifications ?? false), type: 'boolean', group: 'notifications', label: 'SMS Notifications' },
@@ -345,13 +344,13 @@ export default function AdminSettingsPage() {
         { key: 'announcement_enabled', value: String(config.announcementEnabled ?? true), type: 'boolean', group: 'homepage', label: 'Announcement Bar Enabled' },
         { key: 'announcement_text', value: config.announcementText || '', type: 'text', group: 'homepage', label: 'Announcement Text' },
         { key: 'free_delivery_enabled', value: String(config.freeDeliveryEnabled ?? true), type: 'boolean', group: 'homepage', label: 'Free Delivery Enabled' },
-        { key: 'free_delivery_min_amount', value: String(config.freeDeliveryMinAmount ?? 1500), type: 'number', group: 'homepage', label: 'Free Delivery Min Amount' },
+        { key: 'free_delivery_min_amount', value: String(config.freeDeliveryMinAmount ?? 500), type: 'number', group: 'homepage', label: 'Free Delivery Min Amount' },
         { key: 'free_delivery_message', value: config.freeDeliveryMessage || '', type: 'text', group: 'homepage', label: 'Free Delivery Message' },
 
         { key: 'homepage_promo_text', value: config.homepagePromoText || '', type: 'text', group: 'homepage', label: 'Homepage Promo Text' },
       ]
 
-      await Promise.all(
+      const results = await Promise.all(
         entries.map((entry) =>
           authFetch('/api/site-config', {
             method: 'POST',
@@ -360,6 +359,8 @@ export default function AdminSettingsPage() {
           })
         )
       )
+      if (results.some(response => !response.ok)) throw new Error('Unable to save all settings')
+      await useAppStore.getState().loadSiteConfig()
       toast.success('Settings saved successfully!')
     } catch {
       toast.error('Failed to save settings')
@@ -425,7 +426,7 @@ export default function AdminSettingsPage() {
 
   function generateApiKey() {
     const chars = 'abcdefghijklmnopqrstuvwxyz0123456789'
-    let key = 'kk_'
+    let key = 'orbit_'
     for (let i = 0; i < 20; i++) {
       key += chars.charAt(Math.floor(Math.random() * chars.length))
     }
@@ -632,7 +633,7 @@ export default function AdminSettingsPage() {
             <CardContent className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label>Email *</Label>
+                  <Label>Email (optional)</Label>
                   <Input value={config.email} onChange={(e) => updateConfig({ email: e.target.value })} placeholder="info@..." className={errors.email ? 'border-destructive' : ''} />
                   {errors.email && <p className="text-xs text-destructive flex items-center gap-1"><AlertCircle className="size-3" />{errors.email}</p>}
                 </div>
@@ -1154,7 +1155,7 @@ export default function AdminSettingsPage() {
                 <Input
                   value={config.announcementText ?? ''}
                   onChange={(e) => updateConfig({ announcementText: e.target.value })}
-                  placeholder="Selected items at special prices"
+                  placeholder="Contact our sales team for quotations"
                 />
                 <p className="text-xs text-muted-foreground">The primary message shown in the announcement marquee.</p>
               </div>
@@ -1184,7 +1185,7 @@ export default function AdminSettingsPage() {
                   <Input
                     type="number"
                     min={0}
-                    value={config.freeDeliveryMinAmount ?? 1500}
+                    value={config.freeDeliveryMinAmount ?? 500}
                     onChange={(e) => updateConfig({ freeDeliveryMinAmount: Number(e.target.value) })}
                   />
                   <p className="text-xs text-muted-foreground">Orders at or above this amount qualify for free delivery.</p>
@@ -1194,7 +1195,7 @@ export default function AdminSettingsPage() {
                   <Input
                     value={config.freeDeliveryMessage ?? ''}
                     onChange={(e) => updateConfig({ freeDeliveryMessage: e.target.value })}
-                    placeholder="Free Delivery on Orders Above ৳1,500"
+                    placeholder="Free Delivery on Orders Above ৳500"
                   />
                   <p className="text-xs text-muted-foreground">The text shown to customers.</p>
                 </div>
@@ -1216,7 +1217,7 @@ export default function AdminSettingsPage() {
                 <Input
                   value={config.homepagePromoText ?? ''}
                   onChange={(e) => updateConfig({ homepagePromoText: e.target.value })}
-                  placeholder="100% Authentic Bangladeshi Products"
+                  placeholder="Laboratory equipment and reagents"
                 />
                 <p className="text-xs text-muted-foreground">Used as a secondary promotional line in the announcement marquee.</p>
               </div>

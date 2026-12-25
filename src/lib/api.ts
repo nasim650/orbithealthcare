@@ -71,13 +71,13 @@ export function extractPagination(response: unknown): {
 // "upload doesn't create a banner" bug.
 //
 // The token is read directly from localStorage (where the Zustand persist
-// middleware stores it under the "kk-app-store" key) to avoid a circular
+// middleware stores it under the "orbit-app-store" key) to avoid a circular
 // import between api.ts and store.ts.
 
 function readAccessToken(): string | null {
   if (typeof window === 'undefined') return null
   try {
-    const raw = window.localStorage.getItem('kk-app-store')
+    const raw = window.localStorage.getItem('orbit-app-store')
     if (!raw) return null
     const parsed = JSON.parse(raw)
     // Zustand persist wraps state in { state: {...}, version: N }

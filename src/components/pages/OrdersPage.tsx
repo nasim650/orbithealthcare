@@ -313,7 +313,7 @@ export default function OrdersPage() {
           productName: item.productName,
           price: item.price,
           quantity: item.quantity,
-          unit: 'kg',
+          unit: 'unit',
           image: item.image || '/placeholder.png',
           stock: 999,
         }

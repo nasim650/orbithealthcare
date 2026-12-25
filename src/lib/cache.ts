@@ -24,7 +24,7 @@ export async function getCachedData<T>(
     try {
       // 1. Try fetching from Redis
       if (process.env.REDIS_URL && redis) {
-        const cached = await redis.get(config.key);
+        const cached = await redis.get('orbit:' + config.key);
         if (cached) {
           return JSON.parse(cached) as T;
         }
@@ -38,7 +38,7 @@ export async function getCachedData<T>(
 
     // 3. Save to Redis in the background (fire-and-forget) to not block the request
     if (process.env.REDIS_URL && redis) {
-      redis.set(config.key, JSON.stringify(freshData), 'EX', config.revalidate).catch((e) => {
+      redis.set('orbit:' + config.key, JSON.stringify(freshData), 'EX', config.revalidate).catch((e) => {
         console.warn(`[Redis Cache Set Error] Key: ${config.key}`, e);
       });
     }
@@ -47,7 +47,7 @@ export async function getCachedData<T>(
   };
 
   // Wrap the entire layered fetcher in Next.js internal caching mechanism
-  return unstable_cache(layeredFetcher, [config.key], { 
+  return unstable_cache(layeredFetcher, ['orbit', config.key], {
     tags: config.tags, 
     revalidate: config.revalidate 
   })();
@@ -61,7 +61,7 @@ export async function invalidateCache(keys: string[], tags: string[]) {
   try {
     // 1. Invalidate Redis Application Cache
     if (process.env.REDIS_URL && redis && keys.length > 0) {
-      await redis.del(...keys);
+      await redis.del(...keys.map(key => 'orbit:' + key));
     }
   } catch (e) {
     console.error(`[Redis Invalidate Error] Keys: ${keys.join(', ')}`, e);
@@ -88,7 +88,7 @@ export async function invalidateCacheByPrefix(prefixes: string[], tags: string[]
       for (const prefix of prefixes) {
         let cursor = '0'
         do {
-          const [next, keys] = await redis.scan(cursor, 'MATCH', `${prefix}*`, 'COUNT', 200)
+          const [next, keys] = await redis.scan(cursor, 'MATCH', `orbit:${prefix}*`, 'COUNT', 200)
           cursor = next
           if (keys.length > 0) {
             await redis.del(...keys)

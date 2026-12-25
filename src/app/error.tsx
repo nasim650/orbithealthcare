@@ -38,8 +38,8 @@ export default function Error({
         <Button
           onClick={() => {
             if (typeof window !== 'undefined') {
-              localStorage.removeItem('kk-app-store')
-              localStorage.removeItem('khati-khadyo-storage')
+              localStorage.removeItem('orbit-app-store')
+              localStorage.removeItem('orbit-healthcare-storage')
               window.location.href = '/'
             }
           }}

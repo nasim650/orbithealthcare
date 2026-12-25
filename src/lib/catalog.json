@@ -1,0 +1,92 @@
+[
+  {
+    "name": "Biochemistry Analyzer",
+    "slug": "biochemistry-analyzer",
+    "category": "laboratory-analyzers",
+    "shortDescription": "Clinical chemistry testing for glucose, cholesterol and other blood markers.",
+    "description": "A Biochemistry Analyzer is an advanced laboratory instrument used to measure various chemical substances in blood samples. It helps evaluate liver and kidney function, blood glucose, cholesterol, and other important health indicators. It provides fast and reliable test results and is widely used in hospitals, diagnostic centers, and medical laboratories.",
+    "tags": "বায়োকেমিস্ট্রি,chemistry,glucose,cholesterol",
+    "unit": "unit",
+    "isFeatured": true
+  },
+  {
+    "name": "Hematology Analyzer",
+    "slug": "hematology-analyzer",
+    "category": "laboratory-analyzers",
+    "shortDescription": "Complete blood count (CBC) testing for clinical laboratories.",
+    "description": "A Hematology Analyzer is a laboratory instrument used to analyze blood samples and perform Complete Blood Count (CBC) tests. It measures important blood components such as red blood cells (RBC), white blood cells (WBC), hemoglobin (Hb), and platelets. It provides fast and reliable results and is widely used in hospitals, diagnostic centers, and medical laboratories.",
+    "tags": "হেমাটোলজি,CBC,blood count",
+    "unit": "unit",
+    "isFeatured": true
+  },
+  {
+    "name": "Immunoassay Analyzer",
+    "slug": "immunoassay-analyzer",
+    "category": "laboratory-analyzers",
+    "shortDescription": "Measurement of hormones, proteins and other clinical markers.",
+    "description": "An Immunoassay Analyzer is a laboratory instrument used to detect and measure specific hormones, proteins, antibodies, and disease markers in blood samples. It is commonly used for thyroid function tests, Vitamin D, fertility hormones, cardiac markers, and infectious disease testing. It provides fast and reliable results and is widely used in hospitals, diagnostic centers, and medical laboratories.",
+    "tags": "ইমিউনোঅ্যাসে,thyroid,hormones",
+    "unit": "unit",
+    "isFeatured": false
+  },
+  {
+    "name": "Microscope",
+    "slug": "microscope",
+    "category": "laboratory-equipment-machines",
+    "shortDescription": "Magnified examination of cells, tissue and laboratory specimens.",
+    "description": "A Microscope is a laboratory instrument used to magnify and examine tiny objects that cannot be seen clearly with the naked eye. It helps laboratory professionals observe blood cells, bacteria, parasites, tissue samples, and other microorganisms. It is widely used in hospitals, diagnostic centers, research laboratories, and medical institutions.",
+    "tags": "মাইক্রোস্কোপ,microscopy",
+    "unit": "unit",
+    "isFeatured": true
+  },
+  {
+    "name": "Centrifuge",
+    "slug": "centrifuge",
+    "category": "laboratory-equipment-machines",
+    "shortDescription": "Separation of liquid sample components for laboratory analysis.",
+    "description": "A Centrifuge is a laboratory instrument used to separate different components of liquid samples, such as blood, by spinning them at high speed. It helps separate serum or plasma from blood cells for laboratory testing. It is widely used in hospitals, diagnostic centers, and medical laboratories.",
+    "tags": "সেন্ট্রিফিউজ,sample preparation",
+    "unit": "unit",
+    "isFeatured": true
+  },
+  {
+    "name": "PCR Machine",
+    "slug": "pcr-machine",
+    "category": "laboratory-equipment-machines",
+    "shortDescription": "Thermal cycling equipment for molecular laboratories.",
+    "description": "A PCR Machine (Polymerase Chain Reaction Machine) is a laboratory instrument used to amplify specific DNA or RNA genetic material for detection and analysis. It helps identify infectious diseases, genetic disorders, and other molecular biomarkers. It is widely used in hospitals, diagnostic centers, research laboratories, and molecular biology labs.",
+    "tags": "পিসিআর,molecular",
+    "unit": "unit",
+    "isFeatured": true
+  },
+  {
+    "name": "Laboratory Refrigerator & Freezer",
+    "slug": "laboratory-refrigerator-freezer",
+    "category": "reagents-other-products",
+    "shortDescription": "Temperature-controlled storage for laboratory supplies and samples.",
+    "description": "A Laboratory Refrigerator & Freezer is a specialized storage unit designed to preserve laboratory samples, reagents, vaccines, and medical supplies at controlled temperatures. It helps maintain sample stability, prevent contamination, and ensure the quality of temperature-sensitive materials. It is widely used in hospitals, diagnostic centers, research laboratories, and medical facilities.",
+    "tags": "রেফ্রিজারেটর,ফ্রিজ,cold storage",
+    "unit": "unit",
+    "isFeatured": false
+  },
+  {
+    "name": "Water Purification System",
+    "slug": "water-purification-system",
+    "category": "reagents-other-products",
+    "shortDescription": "Purified water for laboratory equipment and general lab applications.",
+    "description": "A Water Purification System is a laboratory device designed to remove impurities, chemicals, and contaminants from water to produce purified water for laboratory applications. It ensures consistent water quality for accurate testing, reagent preparation, and equipment cleaning. It is widely used in hospitals, diagnostic centers, research laboratories, and medical facilities.",
+    "tags": "পানি,water purification",
+    "unit": "unit",
+    "isFeatured": false
+  },
+  {
+    "name": "Laboratory Reagents",
+    "slug": "laboratory-reagents",
+    "category": "reagents-other-products",
+    "shortDescription": "Diagnostic reagents for use with compatible laboratory instruments.",
+    "description": "Laboratory Reagents are chemical substances used in medical laboratories to perform diagnostic tests and analyze patient samples. They help detect and measure various substances in blood, urine, and other specimens. Reagents are essential for accurate test results and are widely used in hospitals, diagnostic centers, and research laboratories.",
+    "tags": "রিএজেন্ট,রিয়েজেন্ট,diagnostic supplies",
+    "unit": "pack",
+    "isFeatured": true
+  }
+]

@@ -1,0 +1,2 @@
+ALTER TABLE "Product" ALTER COLUMN "unit" SET DEFAULT 'unit';
+ALTER TABLE "CartItem" ALTER COLUMN "unit" SET DEFAULT 'unit';

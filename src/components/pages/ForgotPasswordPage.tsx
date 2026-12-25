@@ -83,7 +83,7 @@ export default function ForgotPasswordPage() {
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
-            <img src={siteConfig?.logo || '/all_logo.png'} alt="Khati Khadyo" className="h-10 w-auto object-contain" />
+            <img src={siteConfig?.logo || '/all_logo.png'} alt="Orbit Healthcare" className="h-10 w-auto object-contain" />
           </div>
           <CardTitle className="text-2xl">পাসওয়ার্ড রিসেট</CardTitle>
           <CardDescription>

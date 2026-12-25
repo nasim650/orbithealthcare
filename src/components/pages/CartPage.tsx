@@ -22,6 +22,7 @@ import { formatPrice, safeNum } from '@/lib/utils'
 import { toast } from 'sonner'
 
 interface SuggestedProduct {
+  stock: number
   id: string
   name: string
   price: number
@@ -56,7 +57,7 @@ export default function CartPage() {
   )
 
   const sub = safeNum(subtotal(), 0)
-  const shippingThreshold = safeNum(siteConfig?.freeShippingThreshold, 1500)
+  const shippingThreshold = safeNum(siteConfig?.freeShippingThreshold, 500)
   const defaultShipping = safeNum(siteConfig?.shippingCharge, 60)
   const shipping = sub >= shippingThreshold ? 0 : defaultShipping
   const total = Math.max(0, safeNum(sub + shipping - safeNum(discount, 0), 0))
@@ -81,7 +82,7 @@ export default function CartPage() {
     fetch('/api/products?limit=6&status=active')
       .then((r) => r.json())
       .then((data) => {
-        setSuggestedProducts(extractItems<SuggestedProduct>(data))
+        setSuggestedProducts(extractItems<SuggestedProduct>(data).filter(p => p.price > 0 && p.stock > 0))
       })
       .catch(() => {})
   }, [])
@@ -158,13 +159,13 @@ export default function CartPage() {
       price: product.price,
       discountPrice: product.discountPrice,
       quantity: 1,
-      unit: product.unit || 'kg',
+      unit: product.unit || 'unit',
       image: product.images?.[0]?.url || '/placeholder.png',
-      stock: 100,
+      stock: product.stock,
     })
   }
 
-  const freeShippingThreshold = siteConfig?.freeShippingThreshold || 1500
+  const freeShippingThreshold = siteConfig?.freeShippingThreshold || 500
   const freeShippingRemaining = Math.max(freeShippingThreshold - sub, 0)
 
   // ─── Empty Cart State ──────────────────────────────────────────────────────
@@ -202,7 +203,7 @@ export default function CartPage() {
           </div>
           <h2 className="text-2xl font-bold mb-2">Your cart is empty</h2>
           <p className="text-muted-foreground mb-8 text-center max-w-sm">
-            Looks like you haven&apos;t added anything yet. Start exploring our authentic Bangladeshi food products!
+            Looks like you haven&apos;t added anything yet. Start exploring our laboratory equipment and reagents!
           </p>
           <div className="flex flex-col sm:flex-row gap-3">
             <Button onClick={() => navigate('products')} size="lg" className="h-12 px-8 rounded-xl">

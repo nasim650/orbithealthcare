@@ -240,8 +240,8 @@ export async function createSSLCommerzSession(params: {
 }): Promise<Record<string, unknown>> {
   const { request, config, order, transactionId } = params
   const callbackUrls = getCallbackUrls(request)
-  const customerName = order.guestName || order.user?.name || 'Khati Khadyo Customer'
-  const customerEmail = order.guestEmail || order.user?.email || 'customer@khatikhadyo.local'
+  const customerName = order.guestName || order.user?.name || 'Orbit Healthcare Customer'
+  const customerEmail = order.guestEmail || order.user?.email || 'customer@orbithealthcare.invalid'
   const customerPhone = order.guestPhone || order.user?.phone || '01700000000'
   const customerAddress = order.guestAddress || 'Dhaka, Bangladesh'
   const productName = order.items.map((item) => `${item.productName} x${item.quantity}`).join(', ').slice(0, 250)
@@ -265,11 +265,11 @@ export async function createSSLCommerzSession(params: {
     shipping_method: 'Courier',
     num_of_item: String(order.items.reduce((sum, item) => sum + item.quantity, 0)),
     product_name: productName || `Order ${order.orderNumber}`,
-    product_category: 'Food',
+    product_category: 'Laboratory equipment',
     product_profile: 'general',
     value_a: order.id,
     value_b: order.orderNumber,
-    value_c: 'khati-khadyo',
+    value_c: 'orbit-healthcare',
     value_d: config.mode,
   })
 

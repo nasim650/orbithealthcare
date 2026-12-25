@@ -122,7 +122,7 @@ export default function LoginPage() {
             transition={{ delay: 0.7 }}
             className="text-muted-foreground mt-2"
           >
-            Welcome back to Khati Khadyo
+            Welcome back to Orbit Healthcare
           </motion.p>
           <motion.div
             initial={{ opacity: 0 }}
@@ -150,7 +150,7 @@ export default function LoginPage() {
       <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
         <svg className="absolute inset-0 w-full h-full opacity-[0.03]" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <pattern id="food-pattern" x="0" y="0" width="60" height="60" patternUnits="userSpaceOnUse">
+            <pattern id="lab-pattern" x="0" y="0" width="60" height="60" patternUnits="userSpaceOnUse">
               <circle cx="30" cy="30" r="8" fill="none" stroke="#2D6A4F" strokeWidth="1.5" />
               <path d="M30 22 L30 38 M22 30 L38 30" stroke="#2D6A4F" strokeWidth="0.5" opacity="0.5" />
             </pattern>
@@ -158,7 +158,7 @@ export default function LoginPage() {
               <circle cx="15" cy="15" r="1" fill="#B8860B" opacity="0.4" />
             </pattern>
           </defs>
-          <rect width="100%" height="100%" fill="url(#food-pattern)" />
+          <rect width="100%" height="100%" fill="url(#lab-pattern)" />
           <rect width="100%" height="100%" fill="url(#dot-pattern)" />
         </svg>
         <motion.div
@@ -212,12 +212,6 @@ export default function LoginPage() {
           />
         </div>
 
-        {/* Floating food icons */}
-        <motion.div className="absolute top-16 right-16 text-5xl opacity-20" animate={{ y: [0, -8, 0], rotate: [0, 5, 0] }} transition={{ duration: 3, repeat: Infinity }}>🍯</motion.div>
-        <motion.div className="absolute top-1/3 right-1/4 text-4xl opacity-20" animate={{ y: [0, -6, 0], rotate: [0, -5, 0] }} transition={{ duration: 4, repeat: Infinity, delay: 1 }}>🌶️</motion.div>
-        <motion.div className="absolute bottom-1/3 left-1/4 text-4xl opacity-20" animate={{ y: [0, -10, 0] }} transition={{ duration: 3.5, repeat: Infinity, delay: 0.5 }}>🫒</motion.div>
-        <motion.div className="absolute bottom-16 right-1/3 text-5xl opacity-20" animate={{ y: [0, -7, 0] }} transition={{ duration: 4.5, repeat: Infinity, delay: 1.5 }}>🍚</motion.div>
-
         <div className="relative z-10 flex flex-col justify-center items-center px-12 text-white">
           {/* Bengali Welcome Greeting */}
           <motion.div
@@ -236,7 +230,7 @@ export default function LoginPage() {
             </motion.p>
             <h1 className="text-5xl font-bold mb-2 gradient-text-white">স্বাগতম!</h1>
             <p className="text-white/70 text-lg">
-              খাঁটি খাদ্য — Authentic Bangladeshi Food Products
+              Laboratory equipment and reagents
             </p>
           </motion.div>
 
@@ -248,8 +242,8 @@ export default function LoginPage() {
             className="w-24 h-24 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center mb-8 shadow-2xl ring-1 ring-white/20 overflow-hidden"
           >
             <img
-              src="/all_logo.png"
-              alt="Khati Khadyo"
+              src="/logo.png"
+              alt="Orbit Healthcare"
               className="h-20 w-auto object-contain"
             />
           </motion.div>
@@ -259,7 +253,7 @@ export default function LoginPage() {
             transition={{ delay: 0.4 }}
             className="text-4xl font-bold mb-2"
           >
-            Khati Khadyo
+            Orbit Healthcare
           </motion.h1>
 
           {/* Benefits Section */}
@@ -271,11 +265,11 @@ export default function LoginPage() {
           >
             <h3 className="text-sm font-semibold uppercase tracking-wider text-white/50 mb-4">Why shop with us</h3>
             {[
-              { icon: Truck, text: 'Free Delivery on orders over ৳1,500', color: 'bg-sky-400/20' },
-              { icon: ShieldCheck, text: '100% Authentic Products Guaranteed', color: 'bg-emerald-400/20' },
-              { icon: Award, text: 'Premium Quality You Can Trust', color: 'bg-secondary/30' },
+              { icon: Truck, text: 'Track orders and deliveries', color: 'bg-sky-400/20' },
+              { icon: ShieldCheck, text: 'Request product specifications', color: 'bg-emerald-400/20' },
+              { icon: Award, text: 'Explore laboratory equipment', color: 'bg-secondary/30' },
               { icon: Heart, text: 'Save Favorites to Your Wishlist', color: 'bg-red-400/20' },
-              { icon: Zap, text: 'Lightning-Fast Secure Checkout', color: 'bg-amber-400/20' },
+              { icon: Zap, text: 'Manage your orders', color: 'bg-amber-400/20' },
             ].map((benefit, i) => {
               const Icon = benefit.icon
               return (
@@ -304,23 +298,23 @@ export default function LoginPage() {
           <div className="absolute inset-0 opacity-10">
             <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
               <defs>
-                <pattern id="mobile-food-pattern" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
+                <pattern id="mobile-lab-pattern" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
                   <circle cx="20" cy="20" r="5" fill="none" stroke="white" strokeWidth="1" />
                 </pattern>
               </defs>
-              <rect width="100%" height="100%" fill="url(#mobile-food-pattern)" />
+              <rect width="100%" height="100%" fill="url(#mobile-lab-pattern)" />
             </svg>
           </div>
           <div className="relative">
             <div className="w-14 h-14 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center mx-auto mb-3 shadow-lg overflow-hidden">
               <img
-                src="/all_logo.png"
-                alt="Khati Khadyo"
+                src="/logo.png"
+                alt="Orbit Healthcare"
                 className="h-10 w-auto object-contain"
               />
             </div>
             <h1 className="text-xl font-bold">স্বাগতম!</h1>
-            <p className="text-white/70 text-sm mt-1">খাঁটি খাদ্য — Authentic Bangladeshi Food</p>
+            <p className="text-white/70 text-sm mt-1">Medical equipment & supplies</p>
           </div>
         </div>
 
@@ -339,7 +333,7 @@ export default function LoginPage() {
                   <div className="flex justify-center mb-4">
                     <img
                       src={siteConfig.logo}
-                      alt="Khati Khadyo"
+                      alt="Orbit Healthcare"
                       className="h-12 w-auto object-contain"
                     />
                   </div>
@@ -358,7 +352,7 @@ export default function LoginPage() {
                   transition={{ delay: 0.3 }}
                   className="text-muted-foreground mt-1"
                 >
-                  Sign in to your Khati Khadyo account
+                  Sign in to your Orbit Healthcare account
                 </motion.p>
               </div>
 

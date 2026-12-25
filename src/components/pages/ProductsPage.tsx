@@ -4,10 +4,9 @@ import { useEffect, useState, useCallback, useRef, useMemo } from 'react'
 import Image from 'next/image'
 import { useQuery } from '@tanstack/react-query'
 import {
-  SlidersHorizontal, Grid3X3, List, ChevronRight, ChevronLeft, ChevronDown,
-  X, Home, Search, Package, ShoppingBag, Leaf, Mic, Star, StarHalf,
+  SlidersHorizontal, Grid3X3, List, ChevronDown,
+  X, Home, Search, Package, ShoppingBag, Star,
   RotateCcw, LayoutGrid, Columns3, Loader2, ArrowUpDown, Clock, TrendingUp,
-  Heart
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Button } from '@/components/ui/button'
@@ -23,11 +22,9 @@ import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbS
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Switch } from '@/components/ui/switch'
 import { Separator } from '@/components/ui/separator'
-import { Card } from '@/components/ui/card'
 import { useAppStore } from '@/lib/store'
 import { extractItems, extractPagination } from '@/lib/api'
 import ProductCard from '@/components/shared/ProductCard'
-import { toast } from 'sonner'
 
 // ── Types ──
 
@@ -66,16 +63,9 @@ interface Category {
   _count?: { products: number }
 }
 
-interface Subcategory {
-  id: string
-  name: string
-  slug: string
-  categoryId: string
-}
-
 // ── Constants ──
 
-const ORIGINS = ['Bangladesh', 'India', 'Pakistan', 'Sri Lanka', 'Nepal', 'Myanmar', 'Thailand', 'Middle East']
+const ORIGINS = ['Bangladesh', 'China', 'Germany', 'India', 'Japan', 'South Korea', 'United Kingdom', 'United States']
 const DISCOUNT_OPTIONS = [
   { label: '10% or more', value: 10 },
   { label: '20% or more', value: 20 },
@@ -96,28 +86,14 @@ const SORT_OPTIONS = [
   { value: 'best_selling', label: 'Best Selling' },
   { value: 'rating', label: 'Top Rated' },
 ]
-const POPULAR_SEARCHES = ['Rice', 'Mustard Oil', 'Spices', 'Honey', 'Tea', 'Lentils', 'Pickles', 'Flour']
+const POPULAR_SEARCHES = ['Analyzer', 'Microscope', 'Centrifuge', 'PCR', 'Reagents', 'Water purification']
+const PRICE_LIMIT = 5_000_000
 const PAGE_SIZE = 12
-
-// ── Star Rating Display ──
-
-function StarRating({ rating, size = 14 }: { rating: number; size?: number }) {
-  return (
-    <div className="flex items-center gap-0.5">
-      {Array.from({ length: 5 }).map((_, i) => {
-        const fill = Math.min(1, Math.max(0, rating - i))
-        if (fill >= 1) return <Star key={i} className="fill-amber-400 text-amber-400" style={{ width: size, height: size }} />
-        if (fill >= 0.5) return <StarHalf key={i} className="fill-amber-400 text-amber-400" style={{ width: size, height: size }} />
-        return <Star key={i} className="text-gray-200" style={{ width: size, height: size }} />
-      })}
-    </div>
-  )
-}
 
 // ── Main Component ──
 
-export default function ProductsPage() {
-  const { navigate, pageParams, searchQuery, setSearchQuery, selectedCategory, setSelectedCategory } = useAppStore()
+export default function ProductsPage({ preview }: { preview?: boolean }) {
+  const { navigate, pageParams, searchQuery, setSearchQuery, setSelectedCategory } = useAppStore()
 
   // ── State ──
   const [products, setProducts] = useState<Product[]>([])
@@ -130,9 +106,9 @@ export default function ProductsPage() {
 
   // Filters
   const [sort, setSort] = useState('relevance')
-  const [priceRange, setPriceRange] = useState<[number, number]>([0, 5000])
-  const [appliedPriceRange, setAppliedPriceRange] = useState<[number, number]>([0, 5000])
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([])
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, PRICE_LIMIT])
+  const [appliedPriceRange, setAppliedPriceRange] = useState<[number, number]>([0, PRICE_LIMIT])
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(pageParams.category ? [String(pageParams.category)] : [])
   const [selectedSubcategories, setSelectedSubcategories] = useState<string[]>([])
   const [selectedOrigins, setSelectedOrigins] = useState<string[]>([])
   const [minRating, setMinRating] = useState(0)
@@ -149,9 +125,9 @@ export default function ProductsPage() {
 
   // Collapsible filter sections
   const [categoryOpen, setCategoryOpen] = useState(true)
-  const [priceOpen, setPriceOpen] = useState(true)
-  const [ratingOpen, setRatingOpen] = useState(true)
-  const [originOpen, setOriginOpen] = useState(true)
+  const [priceOpen, setPriceOpen] = useState(false)
+  const [ratingOpen, setRatingOpen] = useState(false)
+  const [originOpen, setOriginOpen] = useState(false)
   const [discountOpen, setDiscountOpen] = useState(false)
 
   // Price range debounce
@@ -161,33 +137,29 @@ export default function ProductsPage() {
   const searchInputRef = useRef<HTMLInputElement>(null)
   const suggestionsRef = useRef<HTMLDivElement>(null)
 
-  // ── Initialize from page params ──
   useEffect(() => {
-    if (pageParams?.category) {
-      setSelectedCategories([String(pageParams.category)])
-      setSelectedCategory(String(pageParams.category))
-    }
-    if (pageParams?.sort) {
-      setSort(String(pageParams.sort))
-    }
-    if (pageParams?.search || searchQuery) {
-      const q = String(pageParams.search || searchQuery)
-      setSearchInput(q)
-      setSearchQuery(q)
-    }
-  }, [pageParams, searchQuery, setSearchQuery, setSelectedCategory])
+    setSelectedCategories(pageParams.category ? [String(pageParams.category)] : [])
+    setSearchInput(String(pageParams.search || ''))
+    setSort(String(pageParams.sort || 'relevance'))
+    setPage(1)
+  }, [pageParams])
+
+  useEffect(() => () => {
+    if (priceDebounceRef.current) clearTimeout(priceDebounceRef.current)
+    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current)
+  }, [pageParams])
 
   // ── Load recent searches from localStorage ──
   useEffect(() => {
     try {
-      const saved = localStorage.getItem('kk_recent_searches')
+      const saved = localStorage.getItem('orbit_recent_searches')
       if (saved) setRecentSearches(JSON.parse(saved))
     } catch { /* ignore */ }
   }, [])
 
   // ── Load categories with subcategories ──
   useEffect(() => {
-    fetch('/api/categories?limit=100')
+    fetch('/api/categories?isActive=true&limit=100')
       .then((res) => res.json())
       .then((data) => {
         const cats = extractItems<Category>(data)
@@ -221,7 +193,7 @@ export default function ProductsPage() {
     if (!term.trim()) return
     setRecentSearches((prev) => {
       const updated = [term, ...prev.filter((s) => s !== term)].slice(0, 8)
-      try { localStorage.setItem('kk_recent_searches', JSON.stringify(updated)) } catch { /* ignore */ }
+      try { localStorage.setItem('orbit_recent_searches', JSON.stringify(updated)) } catch { /* ignore */ }
       return updated
     })
   }, [])
@@ -229,7 +201,7 @@ export default function ProductsPage() {
   // ── Clear recent searches ──
   const clearRecentSearches = useCallback(() => {
     setRecentSearches([])
-    try { localStorage.removeItem('kk_recent_searches') } catch { /* ignore */ }
+    try { localStorage.removeItem('orbit_recent_searches') } catch { /* ignore */ }
   }, [])
 
   // ── Submit search ──
@@ -244,6 +216,7 @@ export default function ProductsPage() {
 
   // ── Clear search ──
   const clearSearch = useCallback(() => {
+    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current)
     setSearchInput('')
     setSearchQuery('')
     setShowSuggestions(false)
@@ -309,8 +282,8 @@ export default function ProductsPage() {
   const clearFilters = useCallback(() => {
     setSelectedCategories([])
     setSelectedSubcategories([])
-    setPriceRange([0, 5000])
-    setAppliedPriceRange([0, 5000])
+    setPriceRange([0, PRICE_LIMIT])
+    setAppliedPriceRange([0, PRICE_LIMIT])
     setMinRating(0)
     setSelectedOrigins([])
     setInStockOnly(false)
@@ -327,7 +300,7 @@ export default function ProductsPage() {
     let count = 0
     if (selectedCategories.length > 0) count++
     if (selectedSubcategories.length > 0) count++
-    if (appliedPriceRange[0] > 0 || appliedPriceRange[1] < 5000) count++
+    if (appliedPriceRange[0] > 0 || appliedPriceRange[1] < PRICE_LIMIT) count++
     if (minRating > 0) count++
     if (selectedOrigins.length > 0) count++
     if (inStockOnly) count++
@@ -348,11 +321,11 @@ export default function ProductsPage() {
       const subcat = cat?.subcategories?.find((s) => s.slug === slug)
       chips.push({ key: `subcat-${slug}`, label: subcat?.name || slug, onRemove: () => toggleSubcategory(slug) })
     })
-    if (appliedPriceRange[0] > 0 || appliedPriceRange[1] < 5000) {
+    if (appliedPriceRange[0] > 0 || appliedPriceRange[1] < PRICE_LIMIT) {
       chips.push({
         key: 'price',
         label: `৳${appliedPriceRange[0]} – ৳${appliedPriceRange[1]}`,
-        onRemove: () => { setPriceRange([0, 5000]); setAppliedPriceRange([0, 5000]); setPage(1) },
+        onRemove: () => { setPriceRange([0, PRICE_LIMIT]); setAppliedPriceRange([0, PRICE_LIMIT]); setPage(1) },
       })
     }
     if (minRating > 0) {
@@ -404,7 +377,7 @@ export default function ProductsPage() {
 
     // Price
     if (appliedPriceRange[0] > 0) params.set('minPrice', String(appliedPriceRange[0]))
-    if (appliedPriceRange[1] < 5000) params.set('maxPrice', String(appliedPriceRange[1]))
+    if (appliedPriceRange[1] < PRICE_LIMIT) params.set('maxPrice', String(appliedPriceRange[1]))
 
     // Search
     if (searchQuery) params.set('search', searchQuery)
@@ -501,19 +474,6 @@ export default function ProductsPage() {
     ? categories.find((c) => c.slug === selectedCategories[0])
     : null
 
-  // ── Get subcategories for selected categories ──
-  const availableSubcategories = useMemo(() => {
-    const subs: Array<Subcategory & { categoryName: string }> = []
-    categories.forEach((cat) => {
-      if (selectedCategories.length === 0 || selectedCategories.includes(cat.slug)) {
-        cat.subcategories?.forEach((s) => {
-          subs.push({ ...s, categoryId: cat.id, categoryName: cat.name })
-        })
-      }
-    })
-    return subs
-  }, [categories, selectedCategories])
-
   // ── Filter Sidebar Content ──
   const FilterContent = () => (
     <div className="space-y-1">
@@ -576,7 +536,13 @@ export default function ProductsPage() {
         </CollapsibleContent>
       </Collapsible>
 
-      {/* Price Range */}
+      {preview ? (
+        <div className="rounded-xl bg-teal-50 p-4 mt-5 text-sm text-teal-900 leading-6">
+          <p>Prices and availability are confirmed by quotation.</p>
+          <button className="font-semibold mt-2 underline" onClick={() => navigate('contact', { quote: true })}>Contact sales</button>
+        </div>
+      ) : <>
+      {/* Price filters for products sold online */}
       <Collapsible open={priceOpen} onOpenChange={setPriceOpen}>
         <CollapsibleTrigger className="flex items-center justify-between w-full py-3 px-1 hover:bg-emerald-50 dark:hover:bg-emerald-950/20 rounded-lg transition-colors">
           <span className="font-semibold text-sm flex items-center gap-2">
@@ -590,7 +556,7 @@ export default function ProductsPage() {
             <Slider
               value={priceRange}
               min={0}
-              max={5000}
+              max={PRICE_LIMIT}
               step={50}
               onValueChange={handlePriceChange}
               className="mt-2 [&_[role=slider]]:bg-emerald-600 [&_[role=slider]]:border-emerald-600 [&_.relative>div]:bg-emerald-600"
@@ -723,6 +689,7 @@ export default function ProductsPage() {
 
       <Separator className="my-2" />
 
+      </>}
       {/* Clear All Filters */}
       <div className="pt-2">
         <Button
@@ -756,37 +723,9 @@ export default function ProductsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50/50 dark:bg-background">
-      {/* Hero Banner */}
-      <div className="relative bg-gradient-to-br from-[#2D6A4F] via-[#1B4332] to-[#2D6A4F] overflow-hidden">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-0 left-0 w-64 h-64 bg-white rounded-full -translate-x-1/2 -translate-y-1/2" />
-          <div className="absolute bottom-0 right-0 w-96 h-96 bg-white rounded-full translate-x-1/3 translate-y-1/3" />
-          <div className="absolute top-1/2 left-1/3 w-32 h-32 bg-white rounded-full" />
-        </div>
-        <div className={`relative container mx-auto px-4 text-center ${activeCategory ? 'py-6 md:py-8' : 'py-8 md:py-12'}`}>
-          <div className="flex items-center justify-center gap-2 mb-2">
-            <Leaf className="h-5 w-5 text-emerald-300" />
-            <span className="text-emerald-200 text-sm font-medium tracking-wider uppercase">সবচেয়ে ভালো দামে খাঁটি খাদ্য</span>
-            <Leaf className="h-5 w-5 text-emerald-300" />
-          </div>
-          {!activeCategory && (
-            <>
-              <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-3">
-                Our Products
-              </h1>
-              <p className="text-emerald-100/80 text-base md:text-lg max-w-xl mx-auto mb-2">
-                Discover authentic Bangladeshi food products
-              </p>
-              {totalProducts > 0 && (
-                <p className="text-emerald-200/80 text-sm mb-6">
-                  <span className="font-semibold text-white">{totalProducts}</span> product{totalProducts !== 1 ? 's' : ''} available
-                </p>
-              )}
-              {totalProducts === 0 && <div className="mb-6" />}
-            </>
-          )}
-          {activeCategory && <div className="mb-4" />}
-
+      <div className="bg-[#e8f6f2]">
+        <div className="orbit-wrap py-8 relative z-20">
+          <h1 className="text-center text-3xl tracking-tight font-semibold mb-5">Product catalog</h1>
           {/* ── Advanced Search Bar ── */}
           <div className="max-w-2xl mx-auto relative" ref={suggestionsRef}>
             <div className="flex items-center bg-white dark:bg-card rounded-xl shadow-lg overflow-hidden border-2 border-transparent focus-within:border-emerald-400 transition-colors">
@@ -799,7 +738,7 @@ export default function ProductsPage() {
                 onChange={(e) => handleSearchInput(e.target.value)}
                 onFocus={() => setShowSuggestions(true)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSearchSubmit()}
-                placeholder="Search products, brands, categories..."
+                placeholder="Search equipment and reagents"
                 className="border-0 shadow-none focus-visible:ring-0 h-12 text-base placeholder:text-muted-foreground/60"
               />
               {searchInput && (
@@ -811,13 +750,6 @@ export default function ProductsPage() {
                   <X className="h-4 w-4 text-muted-foreground" />
                 </button>
               )}
-              <button
-                onClick={() => toast.info('Voice search coming soon! 🎤')}
-                className="p-2 hover:bg-emerald-50 dark:hover:bg-emerald-950/20 rounded-full transition-colors mr-1"
-                aria-label="Voice search"
-              >
-                <Mic className="h-4 w-4 text-emerald-600" />
-              </button>
               <Button
                 onClick={handleSearchSubmit}
                 className="h-12 rounded-none px-6 bg-emerald-600 hover:bg-emerald-700 transition-colors"
@@ -928,46 +860,11 @@ export default function ProductsPage() {
           </Breadcrumb>
 
           {activeCategory ? (
-            /* Rich category banner with image background */
-            <div className="relative h-48 md:h-64 rounded-2xl overflow-hidden">
-              {(() => {
-                const bannerSrc = activeCategory.bannerImage || activeCategory.image
-                return bannerSrc ? (
-                  <Image
-                    src={bannerSrc}
-                    alt={activeCategory.name}
-                    fill
-                    priority
-                    className="object-cover"
-                    sizes="(max-width: 768px) 100vw, 1200px"
-                  />
-                ) : (
-                  <div className="absolute inset-0 bg-gradient-to-br from-emerald-600 via-emerald-800 to-emerald-900" />
-                )
-              })()}
-              {/* Dark overlay for readability */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/10" />
-
-              {/* Content positioned at bottom-left */}
-              <div className="absolute inset-x-0 bottom-0 p-5 md:p-7">
-                <div className="flex items-end justify-between gap-3">
-                  <div className="min-w-0">
-                    <h2 className="text-2xl md:text-3xl font-bold text-white mb-1.5 drop-shadow-md">
-                      {activeCategory.name}
-                    </h2>
-                    {activeCategory.description && (
-                      <p className="text-sm md:text-base text-white/80 line-clamp-2 max-w-2xl drop-shadow">
-                        {activeCategory.description}
-                      </p>
-                    )}
-                  </div>
-                  {totalProducts > 0 && (
-                    <Badge className="bg-white/20 backdrop-blur-sm text-white border border-white/30 shrink-0">
-                      <Package className="h-3 w-3 mr-1" />
-                      {totalProducts} product{totalProducts !== 1 ? 's' : ''}
-                    </Badge>
-                  )}
-                </div>
+            <div className="flex items-center gap-6 p-5 bg-white border rounded-xl">
+              {activeCategory.image && <Image src={activeCategory.image} width={100} height={100} className="object-contain h-20 hidden sm:block" alt="" />}
+              <div>
+                <h2 className="text-xl font-semibold">{activeCategory.name}</h2>
+                <p className="text-muted-foreground text-sm mt-1">{activeCategory.description}</p>
               </div>
             </div>
           ) : (
@@ -976,7 +873,7 @@ export default function ProductsPage() {
               <div className="min-w-0">
                 <h2 className="text-xl md:text-2xl font-bold text-foreground">All Products</h2>
                 <p className="text-sm text-muted-foreground mt-0.5">
-                  Browse our complete collection of authentic Bangladeshi food products
+                  Choose a product to check pricing or request a quotation.
                 </p>
               </div>
               {totalProducts > 0 && (
@@ -1286,11 +1183,7 @@ export default function ProductsPage() {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: Math.min(i * 0.04, 0.4), duration: 0.3 }}
                     >
-                      {viewMode === 'list' ? (
-                        <ListProductCard product={product} />
-                      ) : (
-                        <ProductCard product={product} />
-                      )}
+                      <ProductCard product={product} list={viewMode === 'list'} />
                     </motion.div>
                   ))}
                 </motion.div>
@@ -1337,162 +1230,5 @@ export default function ProductsPage() {
         </div>
       </div>
     </div>
-  )
-}
-
-// ── List View Product Card ──
-
-function ListProductCard({ product }: { product: Product }) {
-  const { navigate, addToCart, isInWishlist, toggleWishlist, openQuickView } = useAppStore()
-  const [adding, setAdding] = useState(false)
-  const [imgError, setImgError] = useState(false)
-  const wishlisted = isInWishlist(product.id)
-  const imageUrl = product.images?.[0]?.url && !imgError ? product.images[0].url : ''
-  const effectivePrice = product.discountPrice != null ? product.discountPrice : product.price
-  const hasDiscount = product.discountPrice != null && product.discountPrice < product.price
-  const discountPercent = hasDiscount
-    ? Math.round(((product.price - product.discountPrice!) / product.price) * 100)
-    : 0
-  const outOfStock = product.stock <= 0
-
-  const handleAddToCart = async (e: React.MouseEvent) => {
-    e.stopPropagation()
-    if (outOfStock) return
-    setAdding(true)
-    try {
-      await addToCart({
-        productId: product.id,
-        productName: product.name,
-        price: product.price,
-        discountPrice: product.discountPrice,
-        quantity: 1,
-        unit: product.unit,
-        image: imageUrl || '/placeholder.png',
-        stock: product.stock,
-      })
-      toast.success('Added to cart')
-    } catch {
-      toast.error('Failed to add to cart')
-    } finally {
-      setAdding(false)
-    }
-  }
-
-  const handleWishlist = async (e: React.MouseEvent) => {
-    e.stopPropagation()
-    await toggleWishlist({
-      productId: product.id,
-      productName: product.name,
-      price: product.price,
-      discountPrice: product.discountPrice,
-      image: imageUrl || '/placeholder.png',
-    })
-    toast.success(wishlisted ? 'Removed from wishlist' : 'Added to wishlist')
-  }
-
-  return (
-    <Card
-      className="group cursor-pointer overflow-hidden border-border/50 transition-all duration-300 hover:shadow-lg rounded-xl"
-      onClick={() => navigate('product-detail', { id: product.id })}
-    >
-      <div className="flex gap-4 p-4">
-        {/* Image */}
-        <div className="relative w-28 h-28 sm:w-36 sm:h-36 rounded-lg overflow-hidden bg-muted/30 shrink-0">
-          {imageUrl ? (
-            imageUrl.startsWith('/') ? (
-              // Local art renders natively — no image-optimizer dependency.
-              <img
-                src={imageUrl}
-                alt={product.name}
-                className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                loading="lazy"
-                onError={() => setImgError(true)}
-              />
-            ) : (
-              <Image
-                src={imageUrl}
-                alt={product.name}
-                fill
-                className="object-cover transition-transform duration-300 group-hover:scale-105"
-                sizes="144px"
-                onError={() => setImgError(true)}
-              />
-            )
-          ) : (
-            <div className="flex items-center justify-center h-full bg-gradient-to-br from-emerald-50 to-emerald-100/50">
-              <Package className="h-8 w-8 text-emerald-300" />
-            </div>
-          )}
-          {hasDiscount && (
-            <Badge className="absolute top-1.5 left-1.5 bg-red-500 text-white text-[10px] px-1.5 py-0.5 font-bold">
-              -{discountPercent}%
-            </Badge>
-          )}
-          {outOfStock && (
-            <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
-              <span className="text-xs font-semibold text-white bg-black/50 px-2 py-1 rounded">Out of Stock</span>
-            </div>
-          )}
-        </div>
-
-        {/* Details */}
-        <div className="flex-1 min-w-0 flex flex-col justify-between">
-          <div>
-            {product.category && (
-              <p className="text-xs text-emerald-600 font-medium mb-0.5">{product.category.name}</p>
-            )}
-            <h3 className="font-semibold text-sm sm:text-base line-clamp-2 leading-tight mb-1">{product.name}</h3>
-            {product.shortDescription && (
-              <p className="text-xs text-muted-foreground line-clamp-1 mb-2 hidden sm:block">{product.shortDescription}</p>
-            )}
-            {product.avgRating != null && product.avgRating > 0 && (
-              <div className="flex items-center gap-1.5 mb-2">
-                <StarRating rating={product.avgRating} size={12} />
-                <span className="text-xs text-muted-foreground">({product.reviewCount || 0})</span>
-              </div>
-            )}
-          </div>
-
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <div className="flex items-baseline gap-1.5 flex-wrap">
-                <span className="text-lg font-bold text-emerald-700 dark:text-emerald-400">
-                  ৳{effectivePrice.toLocaleString()}
-                </span>
-                {hasDiscount && (
-                  <span className="text-sm text-muted-foreground line-through">
-                    ৳{product.price.toLocaleString()}
-                  </span>
-                )}
-                <span className="text-xs text-muted-foreground">/{product.unit}</span>
-              </div>
-              {hasDiscount && (
-                <p className="text-xs text-emerald-600 font-medium">You save ৳{(product.price - product.discountPrice!).toLocaleString()}</p>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0">
-              <Button
-                variant="outline"
-                size="icon"
-                className="h-9 w-9 rounded-full"
-                onClick={handleWishlist}
-                aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-              >
-                <Heart className={`h-4 w-4 ${wishlisted ? 'fill-red-500 text-red-500' : ''}`} />
-              </Button>
-              <Button
-                size="sm"
-                className="h-9 px-4 bg-emerald-600 hover:bg-emerald-700 min-h-[36px]"
-                disabled={outOfStock || adding}
-                onClick={handleAddToCart}
-              >
-                {adding ? 'Adding...' : outOfStock ? 'Out of Stock' : 'Add to Cart'}
-              </Button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </Card>
   )
 }

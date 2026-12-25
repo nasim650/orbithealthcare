@@ -149,7 +149,13 @@ export async function PUT(
       }
     }
     if (body.name !== undefined) data.slug = body.slug || slugify(body.name)
-    if (body.price !== undefined) data.price = parseFloat(String(body.price))
+    if (body.price !== undefined) {
+      const price = Number(body.price)
+      if (!Number.isFinite(price) || price < 0) {
+        return NextResponse.json({ success: false, error: 'Price must be zero or greater' }, { status: 400 })
+      }
+      data.price = price
+    }
     if (body.discountPrice !== undefined) data.discountPrice = body.discountPrice ? parseFloat(String(body.discountPrice)) : null
     if (body.stock !== undefined) data.stock = parseInt(String(body.stock))
     if (body.categoryId !== undefined) data.categoryId = body.categoryId

@@ -101,7 +101,8 @@ function WishlistItemCard({
   const effectivePrice = item.discountPrice != null ? item.discountPrice : item.price
   const hasDiscount = item.discountPrice != null && item.discountPrice < item.price
   const savings = hasDiscount ? item.price - (item.discountPrice ?? 0) : 0
-  const isInStock = stockInfo === null || stockInfo > 0
+  const quote = effectivePrice <= 0
+  const isInStock = !quote && (stockInfo === null || stockInfo > 0)
   const isLowStock = stockInfo !== null && stockInfo > 0 && stockInfo <= 5
 
   return (
@@ -121,7 +122,7 @@ function WishlistItemCard({
         <img
           src={item.image}
           alt={item.productName}
-          className={`w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 ${
+          className={`w-full h-full object-contain group-hover:scale-110 transition-transform duration-500 ${
             imageLoaded ? 'opacity-100' : 'opacity-0'
           }`}
           onLoad={() => setImageLoaded(true)}
@@ -147,7 +148,7 @@ function WishlistItemCard({
 
         {/* Stock badge */}
         <div className="absolute bottom-2 left-2 z-10">
-          {stockInfo !== null && !isInStock && (
+          {!quote && stockInfo !== null && !isInStock && (
             <Badge className="bg-red-500/90 text-white text-xs backdrop-blur-sm rounded-lg">Out of Stock</Badge>
           )}
           {isLowStock && (
@@ -166,6 +167,7 @@ function WishlistItemCard({
             className="h-8 w-8 rounded-lg bg-white/95 shadow-sm flex items-center justify-center hover:bg-primary hover:text-white transition-colors"
             onClick={async (e) => {
               e.stopPropagation()
+              if (quote) return navigate('contact', { quote: true, product: item.productName })
               const { addToCart } = useAppStore.getState()
               try {
                 const cartItem: Omit<CartItem, 'id'> = {
@@ -174,7 +176,7 @@ function WishlistItemCard({
                   price: item.price,
                   discountPrice: item.discountPrice,
                   quantity: 1,
-                  unit: 'kg',
+                  unit: 'unit',
                   image: item.image,
                   stock: stockInfo ?? 999,
                 }
@@ -209,7 +211,7 @@ function WishlistItemCard({
         </h3>
         <div className="flex items-baseline gap-2">
           <span className="font-bold text-primary text-base">
-            {formatPrice(effectivePrice)}
+            {quote ? 'Price on request' : formatPrice(effectivePrice)}
           </span>
           {hasDiscount && (
             <span className="text-xs text-muted-foreground line-through">
@@ -226,9 +228,10 @@ function WishlistItemCard({
           <Button
             className="flex-1 h-9 text-xs rounded-xl shadow-sm"
             size="sm"
-            disabled={moving || !isInStock}
+            disabled={moving || (!quote && !isInStock)}
             onClick={async (e) => {
               e.stopPropagation()
+              if (quote) return navigate('contact', { quote: true, product: item.productName })
               const { addToCart } = useAppStore.getState()
               try {
                 const cartItem: Omit<CartItem, 'id'> = {
@@ -237,7 +240,7 @@ function WishlistItemCard({
                   price: item.price,
                   discountPrice: item.discountPrice,
                   quantity: 1,
-                  unit: 'kg',
+                  unit: 'unit',
                   image: item.image,
                   stock: stockInfo ?? 999,
                 }
@@ -249,8 +252,8 @@ function WishlistItemCard({
             }}
             variant={!isInStock ? 'secondary' : 'default'}
           >
-            <ShoppingCart className="h-3.5 w-3.5 mr-1.5" />
-            {!isInStock ? 'Out of Stock' : 'Add to Cart'}
+            {!quote && <ShoppingCart className="h-3.5 w-3.5 mr-1.5" />}
+            {quote ? 'Request a quote' : !isInStock ? 'Out of Stock' : 'Add to cart'}
           </Button>
           {isInStock && (
             <Button
@@ -274,7 +277,7 @@ function WishlistItemCard({
 function ShareDialog({ wishlistItems }: { wishlistItems: WishlistItem[] }) {
   const [copied, setCopied] = useState(false)
   const [linkCopied, setLinkCopied] = useState(false)
-  const shareText = `Check out my wishlist on Khati Khadyo!\n\n${wishlistItems.map((i) => `- ${i.productName} (৳${(i.discountPrice ?? i.price).toLocaleString()})`).join('\n')}`
+  const shareText = `Check out my wishlist on Orbit Healthcare!\n\n${wishlistItems.map((i) => `- ${i.productName} (${i.price ? formatPrice(i.discountPrice ?? i.price) : 'Price on request'})`).join('\n')}`
   const shareUrl = typeof window !== 'undefined' ? window.location.origin : ''
 
   const handleCopyLink = async () => {
@@ -306,7 +309,7 @@ function ShareDialog({ wishlistItems }: { wishlistItems: WishlistItem[] }) {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: 'My Khati Khadyo Wishlist',
+          title: 'My Orbit Healthcare Wishlist',
           text: shareText,
           url: shareUrl,
         })
@@ -333,7 +336,7 @@ function ShareDialog({ wishlistItems }: { wishlistItems: WishlistItem[] }) {
             Share Your Wishlist
           </DialogTitle>
           <DialogDescription>
-            Share your wishlist with friends and family
+            Share your equipment list with colleagues
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3 pt-2">
@@ -466,7 +469,7 @@ export default function WishlistPage() {
         price: item.price,
         discountPrice: item.discountPrice,
         quantity: 1,
-        unit: 'kg',
+        unit: 'unit',
         image: item.image,
         stock: stock ?? 999,
       }
@@ -481,7 +484,7 @@ export default function WishlistPage() {
   const handleAddAllToCart = async () => {
     const inStockItems = wishlistItems.filter((item) => {
       const stock = stockMap[item.productId]
-      return stock === undefined || stock > 0
+      return item.price > 0 && (stock === undefined || stock > 0)
     })
     if (inStockItems.length === 0) {
       toast.error('No items in stock to add')
@@ -496,7 +499,7 @@ export default function WishlistPage() {
           price: item.price,
           discountPrice: item.discountPrice,
           quantity: 1,
-          unit: 'kg',
+          unit: 'unit',
           image: item.image,
           stock: stockMap[item.productId] ?? 999,
         }
@@ -585,7 +588,7 @@ export default function WishlistPage() {
                 </Badge>
               </h1>
               <p className="text-sm text-muted-foreground mt-1.5">
-                {wishlistItems.length} item{wishlistItems.length !== 1 ? 's' : ''} saved · Total value {formatPrice(totalValue)}
+                {wishlistItems.length} item{wishlistItems.length !== 1 ? 's' : ''} saved {totalValue > 0 && '· Priced items ' + formatPrice(totalValue)}
                 {totalSavings > 0 && (
                   <span className="text-emerald-600 ml-2 font-medium flex items-center gap-1 sm:inline-flex">
                     <Tag className="h-3 w-3" /> Save {formatPrice(totalSavings)}
@@ -612,13 +615,13 @@ export default function WishlistPage() {
               {/* Share with Dialog */}
               <ShareDialog wishlistItems={wishlistItems} />
               {/* Add All to Cart with count badge */}
-              <Button size="sm" onClick={handleAddAllToCart} className="rounded-xl relative shadow-sm">
+              {totalValue > 0 && <Button size="sm" onClick={handleAddAllToCart} className="rounded-xl relative shadow-sm">
                 <ShoppingCart className="h-4 w-4 mr-1.5" />
                 Add All to Cart
                 <Badge className="absolute -top-2 -right-2 bg-secondary text-white text-xs h-5 min-w-5 flex items-center justify-center rounded-full px-1">
                   {wishlistItems.length}
                 </Badge>
-              </Button>
+              </Button>}
             </div>
           </motion.div>
         </div>

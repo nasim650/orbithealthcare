@@ -172,6 +172,9 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    if (product.price <= 0 || (product.discountPrice ?? product.price) <= 0) {
+      return NextResponse.json({ success: false, error: 'Please request a quotation for this product.' }, { status: 400 })
+    }
     if (product.stock <= 0) {
       return NextResponse.json(
         { success: false, error: 'Product is out of stock' },
@@ -220,7 +223,7 @@ export async function POST(request: NextRequest) {
         sessionId: sessionId || null,
         productId,
         quantity: requestedQty,
-        unit: unit || product.unit || 'kg',
+        unit: product.unit || 'unit',
       },
       include: { product: { select: { id: true, name: true, price: true, discountPrice: true, stock: true, images: { orderBy: { sortOrder: 'asc' }, take: 1 } } } },
     })

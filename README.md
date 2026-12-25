@@ -1,102 +1,29 @@
-# 🌾 Khati Khadyo — Authentic Bangladeshi Food E-Commerce Platform
+# Orbit Healthcare
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.1-black?logo=next.js)](https://nextjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue?logo=typescript)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.0-06B6D4?logo=tailwindcss)](https://tailwindcss.com/)
-[![Prisma](https://img.shields.io/badge/Prisma-6.19-2D3748?logo=prisma)](https://www.prisma.io/)
-[![License](https://img.shields.io/badge/License-Proprietary-red)](#license)
+Laboratory analyzers, equipment and reagents for institutional buyers in Bangladesh. This project uses Next.js App Router, TypeScript, Tailwind, Zustand, TanStack Query and Prisma with PostgreSQL.
 
-**Khati Khadyo** is an enterprise-grade e-commerce platform built to deliver authentic, chemical-free Bangladeshi food products directly from verified producers to consumers across Bangladesh.
+## Preview the catalog
 
----
+Use Node.js 22.18 or newer. From a fresh checkout, run `npm ci` followed by `npm run db:generate`. Run `npm run dev` and open [the local storefront](http://localhost:3000).
 
-## 🌟 Key Features
+The catalog works without a database by default. It includes three categories, nine product photos, search, product details, wishlists and policy pages. Requests for quotes are prefilled with the selected product. Preview mode disables submission, accounts, payments and order changes. The phone link remains available.
 
-### 🛍️ Customer Storefront
-- **Dynamic Homepage**: High-impact hero banners, category grids, flash sales, featured & new arrivals sections, trust badges, verified customer reviews, and responsive footer.
-- **Product Catalog & Search**: Instant autocomplete search, multi-faceted category filtering, price sorting (Newest, Price Low↔High, Best Selling), and availability badges.
-- **Product Details**: Image gallery, variant selector (weight/packaging), stock status indicators, trust badges, delivery rules, return policies, and verified customer reviews.
-- **Shopping Cart**: Real-time cart workspace with local storage persistence for guests and server synchronization upon login, instant coupon discount validation, and a mobile bottom sheet summary drawer.
-- **Enterprise Multi-Step Checkout**: 4-Step checkout wizard (Shipping Address, Delivery Method, Payment Selection, Order Review) with sticky order summary and mobile bottom sheet drawer.
-- **Payment Integrations**: SSLCOMMERZ gateway integration (Cards, Mobile Financial Services) + Cash on Delivery (COD).
-- **Order Tracking & Receipts**: Step-by-step order tracking timeline (Placed → Confirmed → Processing → Shipped → Delivered) and printable invoice receipts.
-- **Customer Account**: Address book management, profile updates, and order history with re-order capabilities.
+## Connect a new store
 
-### 🏢 Admin CMS & Operations
-- **Real-Time KPI Dashboard**: Live metrics for Today's Sales, Total Orders, Pending Orders, Revenue, and Low Stock Alerts.
-- **Catalog Management**: Complete Product CRUD with image uploads, Category CRUD with icon and menu controls, Banner Management, and Homepage Builder.
-- **Enterprise Media Library**: Drag-and-drop asset management, automatic WebP optimization, and instant public image URL generation.
-- **Order & Customer Management**: Lifecycle status updates (Confirm, Pack, Ship, Deliver, Cancel), courier assignments, customer directory, and read-only audit logging.
+1. Use a new, empty PostgreSQL database. Set both `DATABASE_URL` and `DIRECT_URL` in the root `.env` to the new database. Use its direct connection for migrations. Review the other environment settings, including the public URL, JWT and OTP secrets, payment, SMS, Redis and media credentials. Remove inherited values for unused services.
+2. Keep seed emails and unique passwords in the ignored `.env.orbit-seed` file or the environment. The four variable names appear in `.env.example`. The included local accounts use reserved test email addresses. Use real administrative contact details before public launch.
+3. Once the target is verified, run `npm run db:deploy` to apply the PostgreSQL migrations. Enable `ORBIT_DATABASE_ENABLED=true` and run `npm run db:seed` once. Restart the application. The seed runs in a transaction, skips an initialized Orbit store and refuses to overwrite existing accounts, products or orders. The build never runs migrations or seeds.
+4. Sign in as the administrator. Check the catalog and site settings, approve the policy text and review the delivery fees before opening online orders.
 
----
+## Sales workflow
 
-## 🏗️ Architecture & Technology Stack
+- A price of zero marks a product for quotation. Its public page offers a quote request and phone contact. The cart and order API reject unpriced items.
+- A positive BDT price with stock enables online ordering. The unit is a piece of equipment, set, kit, pack, bottle or liter.
+- Inquiries appear under Contact Messages. The subject for quote requests is “Quotation Request”. No email address or social profile is published by default.
+- Shipping defaults for online orders are inherited from the checkout. Standard delivery costs ৳60, express costs ৳120, and standard shipping is waived from ৳500. Quoted orders require separate delivery confirmation. Online payment is disabled initially.
 
-| Layer | Technology | Purpose |
-| :--- | :--- | :--- |
-| **Framework** | Next.js 16 (App Router) | Full-stack React framework with SSR and static generation |
-| **Language** | TypeScript 5.9 | End-to-end type safety |
-| **Styling** | Tailwind CSS v4 + Shadcn/UI | Modern design tokens, responsive UI primitives, and glassmorphism |
-| **Database ORM** | Prisma ORM 6.19 | Type-safe database queries and migrations |
-| **Database Engine** | SQLite / PostgreSQL | ACID-compliant relational persistence |
-| **Authentication** | JOSE JWT + bcryptjs | Secure bearer token auth and password hashing |
-| **Validation** | Zod 4 | Strict input and schema validation |
-| **Animations** | Framer Motion | Smooth UI micro-interactions |
+## Verification
 
----
+Run `npm run lint`, `npm run build` and `npm run check:orbit`. The last command checks the built storefront, catalog, public images, search and preview restrictions without opening a port or contacting a database.
 
-## 🚦 Getting Started
-
-### Prerequisites
-- Node.js `20.x` or later
-- npm or bun
-
-### Installation
-
-1. **Clone the repository**:
-   ```bash
-   cd 1
-   ```
-
-2. **Install dependencies**:
-   ```bash
-   npm install
-   ```
-
-3. **Configure Environment Variables**:
-   Copy `.env.example` to `.env`:
-   ```bash
-   DATABASE_URL="file:../db/custom.db"
-   JWT_SECRET="khati-khadyo-secret-key-2026-bangladesh"
-   NEXTAUTH_SECRET="khati-khadyo-nextauth-secret-2026"
-   ```
-
-4. **Generate Prisma Client**:
-   ```bash
-   npx prisma generate
-   ```
-
-5. **Start Development Server**:
-   ```bash
-   npm run dev
-   ```
-
----
-
-## 🛠️ Available Scripts
-
-- `npm run dev` — Starts Next.js development server on port 3000
-- `npm run build` — Builds the production bundle
-- `npm run start` — Runs the production server
-- `npm run lint` — Runs ESLint static analysis
-- `npx tsc --noEmit` — Performs TypeScript type checking
-- `npx prisma generate` — Generates Prisma Client types
-- `npx prisma db push` — Pushes database schema changes
-
----
-
-## 📄 License
-
-Proprietary. All rights reserved © Khati Khadyo 2026.
-
-# orbithealthcare
+See [the project structure](PROJECT_STRUCTURE.md) and [deployment notes](DEPLOYMENT.md). Earlier audit reports, design notes and the work log describe the predecessor project and are retained as history.

@@ -30,7 +30,7 @@ const ADDRESS_LABELS = [
   { id: 'Other', label: 'Other', icon: Tag },
 ]
 
-const DRAFT_KEY = 'khati_khadyo_address_draft'
+const DRAFT_KEY = 'orbit_healthcare_address_draft'
 
 interface SearchableSelectProps {
   label: string

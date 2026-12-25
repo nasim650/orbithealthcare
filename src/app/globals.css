@@ -45,25 +45,25 @@
 
 :root {
   --radius: 0.625rem;
-  /* Khati Khadyo Theme: Natural Green + Golden Brown */
-  --background: oklch(0.985 0.002 100);
-  --foreground: oklch(0.18 0.03 155);
+  /* Orbit Healthcare */
+  --background: #ffffff;
+  --foreground: #102f30;
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.18 0.03 155);
+  --card-foreground: #102f30;
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.18 0.03 155);
-  --primary: oklch(0.44 0.1 155);
-  --primary-foreground: oklch(0.985 0.005 100);
-  --secondary: oklch(0.78 0.06 80);
-  --secondary-foreground: oklch(0.3 0.06 75);
-  --muted: oklch(0.96 0.01 90);
-  --muted-foreground: oklch(0.5 0.03 90);
-  --accent: oklch(0.93 0.03 80);
-  --accent-foreground: oklch(0.3 0.06 75);
+  --popover-foreground: #102f30;
+  --primary: #007960;
+  --primary-foreground: #ffffff;
+  --secondary: #0b6d60;
+  --secondary-foreground: #ffffff;
+  --muted: #f2f7f7;
+  --muted-foreground: #506665;
+  --accent: #e4f6f1;
+  --accent-foreground: #113c3b;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.9 0.02 90);
-  --input: oklch(0.9 0.02 90);
-  --ring: oklch(0.44 0.1 155);
+  --border: #dce7e6;
+  --input: #cfdfdc;
+  --ring: #00896d;
   --chart-1: oklch(0.44 0.1 155);
   --chart-2: oklch(0.6 0.15 75);
   --chart-3: oklch(0.55 0.08 150);
@@ -367,4 +367,71 @@ textarea:focus-visible {
 
 [data-radix-scroll-area-viewport]::-webkit-scrollbar-thumb:hover {
   background: oklch(0.55 0.1 155 / 50%);
+}
+
+/* Orbit Healthcare storefront */
+:root {
+  --font-geist-sans: "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-geist-mono: ui-monospace, monospace;
+}
+button:not(:disabled) { cursor: pointer; }
+.orbit-wrap { width: min(88%, 1240px); margin-inline: auto; }
+header nav button:hover, header .orbit-wrap > div button:hover { color: #008268; }
+.orbit-count { position: absolute; top: -8px; right: -10px; display: grid; place-items: center; min-width: 17px; height: 17px; background: var(--primary); color: white; font-size: 11px; border-radius: 10px; }
+.orbit-dropdown { position: absolute; background: white; padding: 10px; border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 15px 36px #022f311c; font-size: 15px; font-weight: 500; max-height: 75dvh; overflow: auto; }
+.orbit-dropdown > button { display: flex; align-items: center; gap: 12px; width: 100%; border-radius: 7px; padding: 11px; text-align: left; }
+.orbit-dropdown > button:hover { background: #eef9f6; }
+.orbit-hero { position: relative; isolation: isolate; background: #edf9f6; overflow: hidden; }
+.orbit-photo { position: absolute; inset: 0 0 0 43%; z-index: -1; }
+.orbit-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
+.orbit-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg,#edf9f6 0%,#edf9f6c9 12%,#edf9f600 36%); }
+.orbit-intro { width: 56%; padding-block: clamp(56px, 5.2vw, 88px); min-height: min(36vw,600px); display:flex; flex-direction:column; justify-content:center; }
+.orbit-eyebrow { color: #00745d; font-size: 12px; font-weight: 700; letter-spacing: .17em; text-transform:uppercase; display:flex; align-items:center; gap:10px; }
+.orbit-eyebrow span { width: 32px; height: 2px; background: #058d71; }
+.orbit-intro h1 { font-size: clamp(40px, 4.65vw, 68px); letter-spacing: -.055em; font-weight: 650; line-height: 1.03; margin-block: 20px; color: #0a3333; text-wrap: balance; }
+.orbit-intro h1 span { color:#008469; }
+.orbit-intro p { font-size: clamp(16px, 1.32vw, 20px); line-height: 1.62; max-width: 460px; color: #42635f; margin-bottom: 30px; }
+.orbit-button { display: inline-flex; align-items: center; justify-content: center; gap: 12px; padding: 0 23px; min-height: 48px; background: var(--primary); border: 1px solid var(--primary); color: white; font-size:15px; font-weight: 600; border-radius: 9px; transition: background-color .15s; }
+.orbit-button:hover { background: #00624e; }
+.orbit-button.secondary { color: #006d59; background:#ffffff75; border-color:#78b5a7; }
+.orbit-button.secondary:hover { background: white; }
+.orbit-category img[src$="biochemistry-analyzer.jpeg"] { top: -2%; height: 102%; }
+.orbit-section { padding-block: clamp(38px,4vw,64px); }
+.orbit-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; gap: 10px; }
+.orbit-heading h2 { font-size: clamp(24px,2.3vw,36px); letter-spacing:-.04em; line-height:1.15; font-weight:650; }
+.orbit-heading button { display:flex; align-items:center; gap:7px; color:var(--primary); font-weight:600; font-size:14px; flex-shrink:0; }
+.orbit-category { overflow: hidden; position:relative; display:flex; align-items:center; text-align:left; min-height: 162px; padding: 22px 6%; border-radius:16px; border:1px solid #d3e9e3; background: #eff9f6; transition: border-color .2s; }
+.orbit-category:nth-child(3n+2) { background:#edf5fb; border-color:#dae7f1; }
+.orbit-category:nth-child(3n) { background:#f3f5fa; border-color:#e3e7f1; }
+.orbit-category:hover { border-color: #66b09e; }
+.orbit-category span { position: relative; z-index: 1; width: 57%; font-weight: 600; font-size:clamp(18px,1.45vw,23px); letter-spacing:-.025em; line-height:1.22; }
+.orbit-category svg { color:var(--primary); }
+.orbit-category img { position:absolute; inset: 0 0 0 auto; width: 50%; height: 100%; object-fit:cover; mask-image:linear-gradient(to right,transparent 0%,#000 42%); transition: transform .3s; }
+.orbit-category:hover img { transform: scale(1.06); }
+.orbit-footer { background: #073833; color: #c0dcd6; font-size: 14px; }
+.orbit-footer h3 { font-size:16px; color:white; font-weight:600; margin-bottom:14px; }
+.orbit-footer button, .orbit-footer a { display:block; margin-top:11px; text-align:left; }
+.orbit-footer button:hover, .orbit-footer a:hover { color:white; text-decoration:underline; }
+@media (max-width: 1100px) {
+  .orbit-wrap { width:92%; }
+  .orbit-intro p { max-width: 85%; }
+}
+@media (max-width: 767px) {
+  .orbit-wrap { width: calc(100% - 36px); }
+  .orbit-hero { display: flex; flex-direction:column-reverse; }
+  .orbit-intro { width:100%; padding: 36px 0 0; }
+  .orbit-intro h1 { font-size: clamp(36px, 8.4vw, 54px); margin-block:14px; }
+  .orbit-intro p { max-width: 460px; margin-bottom:20px; font-size:16px; }
+  .orbit-photo { position:relative; inset:auto; height:clamp(235px,66vw,390px); }
+  .orbit-photo::after { background:linear-gradient(#edf9f6,transparent 18%); }
+  .orbit-button { padding-inline:14px; font-size:14px; min-height:45px; gap:6px; }
+  .orbit-heading { margin-bottom:18px; }
+  .orbit-heading button { font-size:13px; }
+  .orbit-category { padding: 13px 20px; min-height:124px; }
+  .orbit-category img { width:48%; }
+  .orbit-section { padding-block:32px; }
+}
+@media (max-width: 370px) {
+  .orbit-button { padding-inline:10px; font-size:13px; }
+  .orbit-heading h2 { font-size:21px; }
 }
